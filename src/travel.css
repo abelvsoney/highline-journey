@@ -1,0 +1,897 @@
+/* Navigation and destination links */
+.navigation nav {
+  gap: clamp(16px, 2vw, 36px);
+}
+.navTools,
+.navTools :is(a, button),
+.demoPhone,
+.reviewTurn,
+.routeActions,
+.rateList button,
+.rateChoice,
+.rateList button span,
+.benefit button,
+.helpStrip > .shell,
+.waypoints > div > div,
+.routeClasses {
+  display: flex;
+  align-items: center;
+}
+.navTools {
+  gap: 3px;
+  border-left: 1px solid #8491ad60;
+  padding-left: 12px;
+}
+.navTools :is(a, button),
+.reviewTurn button,
+.farePicker button,
+.waypoints button {
+  min-width: 40px;
+  min-height: 42px;
+  justify-content: center;
+}
+.navTools :is(a, button):hover,
+.reviewTurn button:hover,
+.waypoints button:enabled:hover {
+  color: #956210;
+}
+.homeHeader:not([data-day]) .navTools :is(a, button):hover {
+  color: var(--gold);
+}
+.navTools span,
+.mobileTools,
+.nightMark {
+  display: none;
+}
+.demoPhone {
+  width: fit-content;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 14px;
+  font-weight: 600;
+}
+.demoPhone small {
+  font-weight: 500;
+  font-size: 11px;
+}
+.demoPhone svg,
+.placeIndex svg,
+.profilePreview > svg {
+  color: #a16c0b;
+}
+.footerLinks {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr 1fr 1fr;
+  gap: 28px;
+  font-size: 14px;
+}
+.footerLinks > div,
+.profilePreview {
+  display: grid;
+  justify-items: start;
+  align-content: start;
+  gap: 12px;
+}
+.footerLinks strong,
+.quoteSheet dt {
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-weight: 650;
+  margin-bottom: 6px;
+}
+.footerLinks a:hover,
+.reading a:not(.btn):hover,
+.faqLayout a:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--ochre);
+  text-underline-offset: 5px;
+}
+.footerLinks .demoPhone {
+  margin-top: 12px;
+}
+.footerLinks .demoPhone small {
+  width: 100%;
+  padding-left: 25px;
+}
+.footerLinks > div:first-child img:not(.nightMark) {
+  width: 164px;
+}
+footer .fine {
+  line-height: 1.8;
+}
+.areaLayout,
+.quoteLayout,
+.fareSpread,
+.benefits,
+.faqLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+  gap: 8%;
+  align-items: start;
+}
+.journeys,
+.experience,
+.voices,
+#faq,
+.reading h2,
+.quoteLayout h1 {
+  scroll-margin-top: calc(var(--head) + 10px);
+}
+.journeys,
+.helpStrip {
+  background: var(--navy);
+  color: white;
+}
+.journeys .eyebrow,
+.journeys .textLink,
+.journeys em,
+.helpStrip .textLink,
+.helpStrip .demoPhone svg,
+.skyline {
+  color: var(--gold);
+}
+.journeys h2,
+.experience h2,
+.faqLayout h2,
+.areaLayout h1,
+.quoteIntro h1,
+.accountLayout h1 {
+  font-size: clamp(42px, 4.3vw, 76px);
+  margin: 18px 0 24px;
+}
+.journeys em,
+.experience em,
+.faqLayout em {
+  font-weight: 400;
+}
+.fareSpread > div:first-child p,
+.quoteIntro p,
+.areaText p,
+.accountLayout p,
+.faqLayout p,
+.benefit p,
+.how p,
+.reading p,
+.guides p {
+  font-size: 16px;
+  line-height: 1.8;
+  max-width: 54ch;
+}
+.skyline {
+  display: block;
+  margin-top: 8%;
+  width: 100%;
+  opacity: 0.78;
+}
+.routeClasses {
+  gap: clamp(18px, 2.5vw, 48px);
+  border-bottom: 1px solid #ffffff45;
+}
+.routeClasses button {
+  font-weight: 600;
+  padding: 8px 0 13px;
+  border-bottom: 2px solid transparent;
+  color: #c8d1e7;
+}
+.routeClasses button[aria-pressed='true'] {
+  color: var(--gold);
+  border-color: currentColor;
+}
+.rateList button,
+.rateChoice {
+  gap: 16px;
+  width: 100%;
+  text-align: left;
+  min-height: 78px;
+  border-bottom: 1px solid #ffffff30;
+}
+.rateList button > span,
+.rateChoice span {
+  flex: 1;
+  gap: 10px;
+  font-size: clamp(15px, 1.2vw, 21px);
+  font-weight: 500;
+}
+.rateList button > svg,
+.rateList button span svg,
+.reviewTurn button svg,
+.benefit button svg,
+.faqLayout summary svg {
+  color: var(--gold);
+  transition: transform 0.3s;
+}
+.rateList strong,
+.rateChoice strong {
+  font-weight: 550;
+  font-size: clamp(16px, 1.3vw, 22px);
+  font-variant-numeric: tabular-nums;
+}
+.rateList button:hover {
+  color: var(--gold);
+}
+.rateList button:hover > svg {
+  transform: translate(2px, -2px);
+}
+.fareFine,
+.faresPanel p,
+.bagOptions p,
+.flightInfo p {
+  font-size: 13px;
+  line-height: 1.7;
+  margin: 19px 0;
+}
+.fareFine {
+  color: #d0d9eb;
+}
+.placeIndex {
+  margin: 30px 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.placeIndex span {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-weight: 550;
+  font-size: 14px;
+}
+.areaText .actions,
+.quoteIntro a {
+  margin-top: 20px;
+}
+.farePicker {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 42px minmax(0, 1fr);
+  align-items: center;
+  margin-bottom: 18px;
+}
+.farePicker button {
+  margin-top: 9px;
+}
+.farePicker select {
+  padding-inline: 9px;
+}
+.rateChoice {
+  border-color: var(--line);
+  padding: 14px 0;
+}
+.rateChoice:hover,
+.rateChoice svg,
+.benefit button svg,
+.faqLayout summary svg,
+.reviewTurn button svg {
+  color: #916112;
+}
+.rateChoice small {
+  display: block;
+  font-size: 12px;
+  margin-top: 3px;
+  font-weight: 450;
+}
+.faresPanel p {
+  margin-bottom: 0;
+}
+.benefit,
+.faqLayout details {
+  border-top: 1px solid var(--line);
+}
+.benefit:last-child,
+.faqLayout details:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.benefit button,
+.faqLayout summary {
+  text-align: left;
+  justify-content: space-between;
+  width: 100%;
+  gap: 18px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.5;
+  padding-block: 21px;
+}
+.benefit button[aria-expanded='true'] svg,
+.faqLayout details[open] summary svg {
+  transform: rotate(45deg);
+}
+.benefit p,
+.faqLayout p {
+  padding: 0 30px 24px 0;
+}
+.benefits {
+  align-items: center;
+}
+.benefits figure {
+  margin: 0;
+  overflow: hidden;
+  aspect-ratio: 1.28;
+  background: var(--navy);
+}
+.benefits img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 60% center;
+}
+.how {
+  margin-top: clamp(54px, 6vw, 98px);
+}
+.how > div + div {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5%;
+  margin-top: 30px;
+}
+.how > div + div > div {
+  border-top: 1px solid var(--line);
+  padding-top: 22px;
+}
+.how h3 {
+  margin: 12px 0;
+  font-size: clamp(25px, 2vw, 34px);
+}
+.how span {
+  font-size: 13px;
+  font-weight: 600;
+  color: #89590a;
+  letter-spacing: 0.15em;
+}
+.voices {
+  background: #efeae0;
+  text-align: center;
+  padding: clamp(50px, 6vw, 96px) 0;
+}
+.voices .eyebrow,
+.reviewTurn {
+  justify-content: center;
+}
+.voices .eyebrow:after {
+  content: '';
+  width: 46px;
+  height: 1px;
+  background: var(--ochre);
+}
+.voices blockquote {
+  font:
+    440 clamp(26px, 2.5vw, 44px)/1.38 Playfair,
+    serif;
+  letter-spacing: -0.025em;
+  max-width: 39ch;
+  text-wrap: balance;
+  margin: 26px auto;
+}
+.reviewTurn {
+  gap: 22px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  margin-top: 18px;
+}
+.reviewTurn button:hover svg {
+  transform: scale(1.15);
+}
+.helpStrip > .shell {
+  justify-content: space-between;
+  gap: 26px;
+  flex-wrap: wrap;
+  padding-block: clamp(42px, 5vw, 82px);
+}
+.helpStrip h2 {
+  margin: 0 0 18px;
+  font-size: clamp(32px, 3vw, 54px);
+}
+.guides > div:last-child {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3%;
+}
+.guides img,
+.reading img {
+  width: 100%;
+  aspect-ratio: 1.6;
+  object-fit: cover;
+  margin-bottom: 26px;
+}
+.guides h2,
+.reading h2 {
+  font-size: clamp(28px, 2.3vw, 38px);
+  margin: 16px 0;
+}
+.guides .textLink,
+.reading .btn {
+  margin-top: 24px;
+}
+.reading {
+  max-width: 810px;
+}
+.reading p {
+  max-width: none;
+}
+.reading p.lead {
+  font-size: 26px;
+  line-height: 1.4;
+}
+.reading > div:not(.eyebrow),
+.reading img {
+  margin-block: 40px;
+}
+/* Forms and request review */
+.routeActions {
+  gap: 20px;
+  flex-wrap: wrap;
+  margin: -12px 0 23px;
+}
+.routeActions a,
+.addStop {
+  font-size: 13px;
+  font-weight: 600;
+}
+.routeActions svg {
+  color: #916112;
+  margin-left: 4px;
+}
+.routeActions a:hover {
+  text-decoration: underline;
+}
+.bagOptions,
+.flightInfo {
+  border-block: 1px solid var(--line);
+  margin-bottom: 20px;
+}
+.bagOptions summary,
+.flightInfo summary {
+  font-size: 14px;
+  gap: 10px;
+}
+.flightInfo summary svg:last-child {
+  margin-left: auto;
+}
+.bagOptions summary svg,
+.flightInfo summary svg {
+  color: #946718;
+}
+.flightInfo summary svg:first-child {
+  transform: none;
+}
+.flightInfo p,
+.bagOptions p {
+  margin-top: 0;
+}
+.flightInfo .minor,
+.quoteLayout .addStop {
+  margin-bottom: 20px;
+}
+.flightReadout {
+  background: var(--paper);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  font-size: 13px;
+  padding: 18px;
+  overflow-wrap: anywhere;
+  margin-bottom: 12px;
+}
+.bagLine {
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  margin-top: 6px;
+}
+.waypoints label {
+  margin-bottom: 6px;
+}
+.waypoints > div > div {
+  gap: 4px;
+  margin-bottom: 15px;
+}
+.waypoints input {
+  margin: 0;
+  flex: 1;
+}
+.waypoints button:disabled {
+  opacity: 0.35;
+}
+.quoteLayout .panel,
+.accountLayout .panel,
+.faresPanel {
+  border-radius: 12px;
+}
+.quoteIntro {
+  position: sticky;
+  top: calc(var(--head) + 26px);
+}
+.quoteIntro h1 {
+  outline: none;
+}
+.quoteLayout .panel h2,
+.accountLayout .panel h2 {
+  font-size: clamp(26px, 2.2vw, 36px);
+  margin: 0 0 24px;
+}
+.quoteLayout .panel .row {
+  margin-bottom: 22px;
+}
+.quoteLayout .row h2 {
+  margin: 0;
+}
+.quoteLayout .meet {
+  margin-block: 0 20px;
+}
+.quoteSheet dl > div {
+  display: grid;
+  grid-template-columns: 32% minmax(0, 1fr);
+  gap: 15px;
+  align-items: baseline;
+  border-bottom: 1px solid var(--line);
+  padding-block: 12px;
+  overflow-wrap: anywhere;
+}
+.quoteSheet dt {
+  margin: 0;
+  font-size: 10px;
+}
+.quoteSheet dd {
+  margin: 0;
+}
+.quoteSheet .actions,
+.profilePreview .actions,
+.accountLayout .textLink {
+  margin-top: 20px;
+}
+.accountLayout,
+.profilePreview {
+  overflow-wrap: anywhere;
+}
+.profilePreview h2 {
+  margin: 0 !important;
+}
+.accountLayout .lead {
+  font-size: 24px;
+  line-height: 1.4;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .benefit p,
+  .voices [aria-live],
+  .rateList,
+  .faqLayout details[open] p,
+  .benefits img,
+  .bagOptions[open] .fields,
+  .quoteSheet {
+    animation: highline-detail 0.38s ease-out;
+  }
+  @keyframes highline-detail {
+    from {
+      opacity: 0.8;
+      translate: 0 5px;
+    }
+  }
+}
+@media (max-width: 1140px) {
+  .navigation nav {
+    gap: 14px;
+  }
+  .navTools {
+    padding-left: 6px;
+  }
+  .navTools :is(a, button) {
+    min-width: 32px;
+  }
+  .navigation nav > a {
+    font-size: 13px;
+  }
+  .farePicker {
+    grid-template-columns: 1fr;
+  }
+  .farePicker button {
+    margin: -15px auto 4px;
+    transform: rotate(90deg);
+  }
+  .areaLayout,
+  .quoteLayout,
+  .fareSpread,
+  .benefits,
+  .faqLayout {
+    gap: 5%;
+  }
+}
+@media (max-width: 950px) {
+  .navigation nav.expanded {
+    max-height: calc(100dvh - var(--head));
+    overflow: auto;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 5px 20px;
+  }
+  .navigation nav > a,
+  .navTools :is(a, button),
+  .mobileTools a {
+    font-size: 14px;
+    font-weight: 550;
+  }
+  .mobileTools,
+  .navTools {
+    display: flex;
+    align-items: center;
+    grid-column: 1/-1;
+    gap: 12px 20px;
+    flex-wrap: wrap;
+  }
+  .mobileTools {
+    order: 2;
+  }
+  .navTools {
+    border: 0;
+    padding: 0;
+    border-top: 1px solid var(--line);
+    padding-top: 10px;
+  }
+  .navTools :is(a, button) {
+    gap: 8px;
+  }
+  .navTools span {
+    display: inline;
+  }
+  .footerLinks {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 850px) {
+  .areaLayout,
+  .quoteLayout,
+  .fareSpread,
+  .benefits,
+  .faqLayout,
+  .guides > div:last-child {
+    grid-template-columns: 100%;
+    gap: 36px;
+  }
+  .skyline {
+    max-width: 420px;
+    margin-top: 26px;
+  }
+  .quoteIntro {
+    position: static;
+  }
+  .how > div + div {
+    gap: 24px;
+  }
+  .helpStrip .actions {
+    gap: 18px;
+  }
+  .guides > div:last-child {
+    gap: 48px;
+  }
+}
+@media (max-width: 680px) {
+  .how > div + div {
+    grid-template-columns: 1fr;
+  }
+  .how span {
+    float: left;
+    margin: 8px 15px 0 0;
+  }
+  .how h3 {
+    margin-top: 0;
+  }
+  .footerLinks {
+    gap: 28px 14px;
+    font-size: 13px;
+  }
+  .footerLinks > div:first-child,
+  .footerLinks > div:last-child {
+    grid-column: 1/-1;
+  }
+  .footerLinks > div:last-child {
+    grid-template-columns: 1fr 1fr;
+  }
+  .footerLinks > div:last-child strong {
+    grid-column: 1/-1;
+  }
+  .footerLinks .demoPhone small {
+    padding: 0;
+    width: auto;
+  }
+  .voices .eyebrow:after,
+  .voices .eyebrow:before {
+    display: none;
+  }
+  .rateList button {
+    gap: 9px;
+    min-height: 70px;
+  }
+  .rateList button span {
+    display: block;
+    font-size: 14px;
+  }
+  .rateList span svg {
+    margin-inline: 4px;
+  }
+  .rateList strong,
+  .rateChoice strong {
+    font-size: 15px;
+  }
+  .rateChoice {
+    gap: 6px;
+  }
+  .rateChoice span {
+    font-size: 14px;
+  }
+  .rateChoice small {
+    font-size: 11px;
+  }
+  .routeActions {
+    gap: 12px;
+  }
+  .areaLayout h1,
+  .quoteIntro h1,
+  .accountLayout h1,
+  .journeys h2,
+  .experience h2,
+  .faqLayout h2 {
+    font-size: 38px;
+  }
+  .placeIndex {
+    grid-template-columns: 1fr;
+  }
+  .quoteSheet dl > div {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+  .waypoints button {
+    min-width: 33px;
+  }
+  .waypoints input {
+    padding-inline: 8px;
+  }
+  .helpStrip .actions {
+    align-items: start;
+    flex-direction: column;
+  }
+  .fareSpread .skyline {
+    display: none;
+  }
+}
+
+.quoteRoute {
+  background: var(--navy);
+  color: white;
+  padding: 22px 24px;
+  margin-top: 30px;
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+.quoteRoute .eyebrow {
+  color: var(--gold);
+}
+.quoteRoute > .row {
+  font-size: 13px;
+  gap: 15px;
+}
+.quoteRoute .map svg {
+  display: block;
+  margin-block: 12px;
+}
+@media (max-width: 850px), (max-height: 680px) {
+  .quoteRoute {
+    display: none;
+  }
+}
+
+.quoteSheet .offerNext {
+  width: 100%;
+  margin-top: 24px;
+  text-wrap: balance;
+}
+.offerNext svg {
+  flex: none;
+}
+.quoteSheet .actions {
+  justify-content: space-between;
+  gap: 12px;
+}
+.copyRequest {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.copyRequest svg {
+  width: 16px;
+}
+.quoteLayout .offerSheet {
+  padding: 0;
+  overflow: hidden;
+}
+.offerVehicle {
+  display: grid;
+  align-items: center;
+  isolation: isolate;
+  position: relative;
+  background: var(--navy);
+  color: white;
+  min-height: clamp(180px, 15vw, 245px);
+  padding: 26px clamp(22px, 3vw, 48px);
+}
+.offerVehicle img,
+.offerVehicle:before {
+  position: absolute;
+  inset: 0 0 0 auto;
+  height: 100%;
+  width: 68%;
+  object-fit: cover;
+  z-index: -2;
+}
+.offerVehicle:before {
+  content: '';
+  z-index: -1;
+  background: linear-gradient(90deg, var(--navy), #000f3be8 13%, transparent 75%);
+}
+.offerVehicle > div {
+  max-width: 54%;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.offerVehicle .eyebrow {
+  color: var(--gold);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+}
+.quoteLayout .offerVehicle h2 {
+  margin: 12px 0;
+  font-size: clamp(25px, 2.15vw, 40px);
+  text-wrap: balance;
+}
+.offerBody {
+  padding: clamp(22px, 3vw, 48px);
+  overflow-wrap: anywhere;
+}
+.offerTrip {
+  display: grid;
+  gap: 4px;
+}
+.offerTrip span,
+.offerNotes {
+  font-size: 13px;
+  line-height: 1.65;
+}
+.offerNotes p {
+  margin-top: 10px;
+}
+.quoteLayout .offerSheet .receipt .row {
+  margin: 8px 0;
+  gap: 4px 12px;
+  font-variant-numeric: tabular-nums;
+}
+.quoteLayout .offerSheet .receipt .total {
+  margin-top: 16px;
+  font-size: 16px;
+}
+.offerSheet .total b:last-child {
+  font-size: clamp(22px, 1.9vw, 32px);
+}
+@media (max-width: 510px) {
+  .offerVehicle {
+    padding: 20px;
+    min-height: 162px;
+  }
+  .offerVehicle img,
+  .offerVehicle:before {
+    width: 67%;
+  }
+  .offerVehicle:before {
+    background: linear-gradient(90deg, var(--navy), #000f3bc9 23%, transparent 95%);
+  }
+  .offerVehicle > div {
+    max-width: 58%;
+    font-size: 12px;
+  }
+  .offerVehicle .eyebrow:before {
+    display: none;
+  }
+  .quoteSheet .offerNext {
+    padding-inline: 12px;
+    gap: 8px;
+  }
+  .quoteLayout .offerSheet .receipt .total {
+    font-size: 14px;
+  }
+}

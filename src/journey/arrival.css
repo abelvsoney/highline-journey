@@ -1,0 +1,182 @@
+/* This sits inside the hero artwork. Header, headline and controls remain usable. */
+.arrivalTrace {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hl-stage[data-ignition] .arrivalTrace {
+    display: block;
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+  }
+  .arrivalTrace svg {
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    inset: 0;
+    overflow: visible;
+  }
+  .arrivalSeal {
+    position: absolute;
+    top: 48.89%;
+    left: 64.68%;
+    width: clamp(72px, 8vw, 148px);
+    aspect-ratio: 2.2;
+    background: url('/emblem.png') center/contain no-repeat;
+    translate: -50% -50%;
+    animation: seal-breathe 1s ease-in-out alternate infinite;
+  }
+  .arrivalLine,
+  .arrivalDetail,
+  .arrivalBeam,
+  .arrivalRims,
+  .arrivalGlass {
+    opacity: 0;
+  }
+  .arrivalLine {
+    filter: drop-shadow(0 0 3px #ffcf605c);
+  }
+  .arrivalBeam {
+    filter: drop-shadow(0 0 5px #fff2c4);
+  }
+  .hl-stage[data-ignition] .hl-arrival picture img {
+    opacity: 0.045;
+  }
+  .hl-stage[data-ignition] .hl-lamps {
+    opacity: 0;
+    animation: none;
+  }
+  .hl-stage[data-ignition='drawing'] .arrivalSeal {
+    animation: seal-close 0.55s ease-in both;
+  }
+  .hl-stage[data-ignition='drawing'] .arrivalLine {
+    animation: coach-line 2.54s both;
+  }
+  .hl-stage[data-ignition='drawing'] .arrivalDetail {
+    animation: coach-detail 1660ms 565ms both;
+  }
+  .hl-stage[data-ignition='drawing'] .arrivalGlass {
+    animation: window-line 300ms 1060ms ease-out both;
+  }
+  .hl-stage[data-ignition='drawing'] .arrivalRims {
+    animation: coach-detail 1230ms 955ms both;
+  }
+  .hl-stage[data-ignition='drawing'] .arrivalBeam {
+    animation: coach-beam 820ms 1600ms both;
+  }
+  .hl-stage[data-ignition='drawing'] .hl-arrival picture img {
+    animation: coach-reveal 1110ms 1430ms ease-in-out both;
+  }
+  .hl-stage[data-ignition='drawing'] .hl-lamps {
+    animation: lamps-on 650ms 1990ms ease-out both;
+  }
+
+  @media (max-aspect-ratio: 4/5) {
+    .arrivalTrace svg {
+      width: 137.5%;
+      height: 60.9%;
+      left: -33.225%;
+      top: 24.04%;
+    }
+    .arrivalSeal {
+      left: 55.71%;
+      top: 53.82%;
+    }
+    .arrivalTrace path {
+      stroke-width: 2.15;
+    }
+  }
+  @keyframes seal-breathe {
+    from {
+      opacity: 0.68;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes seal-close {
+    0%,
+    26% {
+      transform: scale(1);
+    }
+    88% {
+      opacity: 1;
+      transform: scale(1.35, 0.035);
+    }
+    100% {
+      opacity: 0;
+      transform: scale(1.48, 0.01);
+    }
+  }
+  @keyframes coach-line {
+    0%,
+    13% {
+      opacity: 0;
+      stroke-dasharray: 0 1;
+      stroke-dashoffset: -0.5;
+    }
+    23% {
+      opacity: 1;
+      stroke-dasharray: 0.21 1;
+      stroke-dashoffset: -0.395;
+    }
+    36%,
+    73% {
+      opacity: 1;
+      stroke-dasharray: 1 1;
+      stroke-dashoffset: 0;
+    }
+    96%,
+    100% {
+      opacity: 0;
+      stroke-dasharray: 1 1;
+      stroke-dashoffset: -1;
+    }
+  }
+  @keyframes coach-detail {
+    from {
+      opacity: 0;
+      stroke-dasharray: 0 1;
+    }
+    46%,
+    76% {
+      opacity: 0.88;
+      stroke-dasharray: 1 1;
+    }
+    to {
+      opacity: 0;
+      stroke-dasharray: 1 1;
+    }
+  }
+  @keyframes coach-beam {
+    from {
+      opacity: 0;
+      stroke-dasharray: 0 1;
+    }
+    45% {
+      opacity: 1;
+      stroke-dasharray: 1 1;
+    }
+    to {
+      opacity: 0;
+      stroke-dasharray: 1 1;
+    }
+  }
+  @keyframes window-line {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes coach-reveal {
+    from {
+      opacity: 0.045;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}

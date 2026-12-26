@@ -1,0 +1,162 @@
+/* Keep the cinematic scenes and print artwork in their original palette. */
+@media screen {
+  :root[data-night] {
+    --paper: #061331;
+    --surface: #112344;
+    --line: #d2ddf336;
+    --muted: #c2cee4;
+    color: #f7f8ff;
+    color-scheme: dark;
+  }
+  [data-night]
+    :is(
+      header,
+      footer,
+      .fleet,
+      .voices,
+      .panel,
+      .summary,
+      nav.expanded,
+      .skip,
+      .location [role='listbox'],
+      .swap
+    ) {
+    background: var(--surface);
+    color: #f7f8ff;
+  }
+  [data-night] header {
+    border-color: var(--line);
+  }
+  [data-night] .brand img:first-child,
+  [data-night] .footerLinks img:not(.nightMark) {
+    display: none;
+  }
+  [data-night] .brand img + img,
+  [data-night] .footerLinks .nightMark {
+    display: block;
+    width: min(calc(var(--head) * 1.24), 23vw);
+  }
+  [data-night] .homeHeader:not([data-day]) nav.expanded {
+    color: #fff;
+  }
+  [data-night] .hl-journey + #ride {
+    background: var(--paper);
+  }
+  [data-night] :is(.journeys, .helpStrip) {
+    background: #020d28;
+  }
+  [data-night]
+    :is(.navigation, .fleet, .booking, .quoteLayout, .split, .reading, .accountLayout)
+    .btn.dark {
+    color: var(--navy);
+    background: var(--gold);
+  }
+  [data-night]
+    :is(.navigation, .fleet, .booking, .quoteLayout, .split, .reading, .accountLayout)
+    .btn.dark:hover {
+    background: #fdeba1;
+  }
+  [data-night] .navigation .btn svg,
+  [data-night] .homeHeader:not([data-day]) .btn.dark svg {
+    color: inherit;
+  }
+  [data-night]
+    :is(
+      .fine,
+      .options small,
+      .note,
+      .booking small,
+      .summary .fareHint,
+      .itinerary span,
+      .itinerary svg + strong,
+      .scheduleTrigger [data-empty='true'],
+      .booking li button:disabled,
+      .booking .review > div:not(.row)
+    ) {
+    color: var(--muted);
+  }
+  [data-night]
+    :is(
+      .demoPhone svg,
+      .benefit button svg,
+      .faqLayout summary svg,
+      .reviewTurn button svg,
+      .options button[aria-pressed='true'],
+      .options button:hover,
+      .placeIndex svg,
+      .profilePreview > svg,
+      .navTools :is(a, button):hover,
+      .how span,
+      .rateChoice:hover,
+      .rateChoice svg,
+      .summaryMeet svg,
+      .summaryCounts svg,
+      .itinerary svg,
+      .scheduleTrigger > svg,
+      .placeInput > svg,
+      .bagOptions summary svg,
+      .routeActions svg,
+      .flightInfo summary svg,
+      .minor:hover,
+      .cabinOptions [aria-pressed='true'],
+      .booking .minor,
+      .booking .receipt summary,
+      .booking .receipt summary:hover
+    ) {
+    color: var(--gold);
+  }
+  [data-night] .booking li[aria-current] button,
+  [data-night] .booking .review > .row + div {
+    color: white;
+  }
+  [data-night] .booking li button:enabled b,
+  [data-night] .modes button[aria-pressed='true'],
+  [data-night] .booking li[aria-current] b {
+    background: var(--gold);
+    color: var(--navy);
+  }
+  [data-night]
+    :is(
+      .panel input,
+      .panel select,
+      .panel textarea,
+      .scheduleTrigger,
+      .quantityStepper,
+      .summary .receipt,
+      .summary .fareHint,
+      .summaryHeading
+    ) {
+    background: #091938;
+    border-color: #7082a0;
+    color: white;
+  }
+  [data-night] .panel input::placeholder {
+    color: var(--muted);
+  }
+  [data-night] .quantityStepper input {
+    background: transparent;
+  }
+  [data-night] .booking .choice:disabled {
+    background: #152745;
+    color: #b8c5e0;
+  }
+  [data-night] .booking .choice[aria-pressed='true'] {
+    border-color: var(--gold);
+  }
+  [data-night] .error {
+    color: #ffb6b2;
+  }
+  [data-night] :is(.pass.shell, .classComparison, .scheduleDialog, dialog:not(.hw)) {
+    color: var(--navy);
+    color-scheme: light;
+    --paper: #f7f5f0;
+    --line: #000f3b26;
+  }
+  [data-night] .panel dialog input {
+    background: white;
+    color: var(--navy);
+  }
+  [data-night] :is(.booking, .quoteLayout) .panel .meet input {
+    accent-color: var(--gold);
+  }
+}

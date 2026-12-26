@@ -3,6 +3,20 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <script>
+      // Match the homepage picture before React starts. Other routes share this HTML.
+      const mobile = matchMedia('(max-width: 680px), (pointer: coarse) and (max-width: 950px)').matches
+      document.documentElement.toggleAttribute('data-mobile-start', mobile)
+      if (mobile && location.pathname === '/highline-journey/') {
+        const poster = document.createElement('link')
+        poster.rel = 'preload'
+        poster.as = 'image'
+        poster.fetchPriority = 'high'
+        poster.href = '/highline-journey/highline/black/' +
+          (matchMedia('(max-aspect-ratio: 4/5)').matches ? 'arrival-portrait.webp' : 'arrival.webp')
+        document.head.append(poster)
+      }
+    </script>
     <meta name="theme-color" content="#000f3b" />
     <link rel="icon" type="image/png" sizes="64x64" href="/highline-journey/favicon.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/highline-journey/apple-touch-icon.png" />
@@ -71,8 +85,8 @@
       content="Black sedan at a hotel entrance overlooking a Seattle-inspired skyline"
     />
     <title>Highline | Luxury Car Service</title>
-    <script type="module" crossorigin src="/highline-journey/assets/index-CMd4Fe5E.js"></script>
-    <link rel="stylesheet" crossorigin href="/highline-journey/assets/index-D-ovzSOP.css">
+    <script type="module" crossorigin src="/highline-journey/assets/index-DUfhdNPs.js"></script>
+    <link rel="stylesheet" crossorigin href="/highline-journey/assets/index-CDm-CSX-.css">
   </head>
   <body>
     <div id="root">

@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#000f3b" />
+    <link rel="icon" href="/highline-journey/emblem.png" />
+    <style>
+      body:has(.boot) {
+        margin: 0;
+        background: #000f3b;
+      }
+      .boot {
+        min-height: 100svh;
+        box-sizing: border-box;
+        background: #000f3b;
+        color: white;
+        font: 1rem/1.6 sans-serif;
+        padding: 5vw;
+      }
+      @media (scripting: enabled) {
+        .boot h1 {
+          display: none;
+        }
+        .boot > img {
+          position: absolute;
+          width: clamp(72px, 8vw, 148px);
+          translate: -50% -50%;
+          top: calc(50% - max(0.625vw, 1.11svh));
+          left: calc(76% - max(11.32vw, 20.125svh));
+        }
+        @media (min-aspect-ratio: 2/1) {
+          .boot > img {
+            left: calc(100% - 62.79svh);
+          }
+        }
+        @media (max-aspect-ratio: 4/3) {
+          .boot > img {
+            left: 54.79%;
+            top: calc(54% - 0.8vw);
+          }
+        }
+        @media (max-aspect-ratio: 4/5) {
+          .boot > img {
+            left: 55.71%;
+          }
+        }
+        @media (max-aspect-ratio: 1/2) and (min-height: 720px) {
+          .boot > img {
+            top: calc(56% - 0.8vw);
+          }
+        }
+        .boot a {
+          position: absolute;
+          right: 5%;
+          top: 4%;
+        }
+      }
+    </style>
+    <meta
+      name="description"
+      content="Explore Highline’s private chauffeur service in Seattle. Compare vehicles and sample fares for airport transfers, cruise pickups and business travel."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Highline | Luxury Car Service" />
+    <meta
+      property="og:description"
+      content="Plan a private ride in Seattle, compare vehicles and preview your fare."
+    />
+    <meta property="og:image" content="https://abelvsoney.github.io/highline-journey/highline/black/highline.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Black sedan at a hotel entrance overlooking a Seattle-inspired skyline"
+    />
+    <title>Highline | Luxury Car Service</title>
+    <script type="module" crossorigin src="/highline-journey/assets/index-Bra0Zl4M.js"></script>
+    <link rel="stylesheet" crossorigin href="/highline-journey/assets/index-BqZwK_o0.css">
+  </head>
+  <body>
+    <div id="root">
+      <div class="boot">
+        <img src="/highline-journey/emblem.png" alt="Highline" width="88" />
+        <h1>Every journey, elevated.</h1>
+        <a style="color: #f3c95e" href="/highline-journey/reservation">Reserve a Ride</a>
+        <noscript>
+          <p>The interactive reservation demo requires JavaScript.</p>
+          <img
+            width="1920"
+            height="1080"
+            style="width: 100%; height: auto"
+            src="/highline-journey/highline/black/arrival.webp"
+            alt="Black executive sedan at the hotel entrance"
+          />
+          <h2>Settle in.</h2>
+          <img
+            width="1920"
+            height="1080"
+            style="width: 100%; height: auto"
+            src="/highline-journey/highline/black/lounge.webp"
+            alt="Champagne leather rear seats and walnut trim"
+          />
+        </noscript>
+      </div>
+    </div>
+  </body>
+</html>

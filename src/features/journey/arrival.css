@@ -1,4 +1,10 @@
-/* This sits inside the hero artwork. Header, headline and controls remain usable. */
+/* Keep the layout fixed while the opening scene has the visitor's attention. */
+.homeHeader .navigation > .btn[inert],
+.hl-stage .hl-caption[inert] {
+  visibility: hidden;
+  pointer-events: none;
+}
+
 .arrivalTrace {
   display: none;
 }

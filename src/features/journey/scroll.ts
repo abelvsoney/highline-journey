@@ -100,16 +100,39 @@ export function mountApproach({ section, stage, layer, base, onScene }: Host) {
   introduced = true
   let timer = 0, bend = 0
   let lampReady = false
+  const actions = [
+    header.querySelector<HTMLElement>('.navigation > .btn'),
+    stage.querySelector<HTMLElement>('.hl-caption'),
+  ]
   if (playIntro) {
     stage.dataset.ignition = 'loading'
+    for (const action of actions) action?.setAttribute('inert', '')
+    window.addEventListener('keydown', skipByKey)
     timer = window.setTimeout(skipIntro, 4000)
   }
+  function skipByKey(event: KeyboardEvent) {
+    if (event.key === 'Tab' || event.key === 'Escape') skipIntro()
+  }
   function skipIntro() {
+    if (!stage.dataset.ignition) return
+    window.removeEventListener('keydown', skipByKey)
+    for (const action of actions) action?.removeAttribute('inert')
     clearTimeout(timer)
     clearTimeout(bend)
     delete stage.dataset.ignition
     stage.style.removeProperty('--sweep')
     delete stage.dataset.quick
+  }
+  function finishIntro() {
+    // An intentional skip restores controls immediately, without an entrance delay.
+    skipIntro()
+    if (preference.matches) return
+    for (const action of actions) {
+      action?.animate?.(
+        [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'translateY(0)' }],
+        { duration: 440, easing: 'cubic-bezier(.2,.7,.25,1)' },
+      )
+    }
   }
   function reveal() {
     if (!alive || stage.dataset.ignition !== 'loading' || nextWarm !== 1) return
@@ -135,7 +158,7 @@ export function mountApproach({ section, stage, layer, base, onScene }: Host) {
         return
       }
       stage.dataset.ignition = 'revealing'
-      timer = window.setTimeout(skipIntro, quick ? 1150 : 1740)
+      timer = window.setTimeout(finishIntro, quick ? 1150 : 1740)
     }
     function reflect() {
       stage.dataset.ignition = 'reflecting'

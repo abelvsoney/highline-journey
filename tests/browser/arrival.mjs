@@ -11,7 +11,15 @@ try {
   const state = () => find('.hl-stage').getAttribute('data-ignition')
   const open = async (path = '') => {
     await p.goto(root + '/' + path, { waitUntil: 'domcontentloaded' })
-    await find('.planRide').waitFor()
+    await find('.planRide').waitFor({ state: 'attached' })
+  }
+  async function checkActions(visible) {
+    for (const selector of ['header .navigation > .btn', '.planRide', '.seeFares']) {
+      const el = find(selector)
+      assert.equal(await el.isVisible(), visible, selector)
+      assert.equal(await el.evaluate((node) => !!node.closest('[inert]')), !visible, selector)
+    }
+    assert.equal(await find('header .brand').isVisible(), true)
   }
   const progress = async (n) =>
     p.evaluate(
@@ -32,12 +40,16 @@ try {
     await p.setViewportSize({ width, height })
     await open()
     await find('[data-ignition=drawing]').waitFor()
+    await checkActions(false)
     const started = await p.evaluate(() => performance.now())
     await p.waitForFunction(() => document.querySelector('.arrivalLine').getBBox().height > 50)
     await find('[data-ignition=reflecting]').waitFor()
+    await checkActions(false)
     assert.equal(await find('.arrivalGlint').evaluate((el) => getComputedStyle(el).animationName), 'roof-glint')
     await find('[data-ignition=revealing]').waitFor()
+    await checkActions(false)
     await p.waitForFunction(() => !document.querySelector('[data-ignition]'))
+    await checkActions(true)
     const elapsed = (await p.evaluate(() => performance.now())) - started
     assert.ok(elapsed > 4800 && elapsed < 11000, 'Cold reveal should draw and then finish promptly')
     assert.equal(await warm(), 44, 'Prepare every approach frame before scrolling')
@@ -45,6 +57,7 @@ try {
     await open()
     await progress(10)
     await loaded(10)
+    await checkActions(true)
     assert.equal(await state(), null)
     await progress(0)
     await loaded(0)
@@ -112,6 +125,7 @@ try {
       colorScheme === 'dark' ? '/favicon-dark.png' : '/favicon.png')
   }
   await open('#ride')
+  await checkActions(true)
   assert.equal(await state(), null)
   await open('?stills')
   assert.equal(await state(), null)
@@ -119,6 +133,7 @@ try {
   await open()
   assert.equal(await state(), null)
   assert.equal(await warm(), 0)
+  await checkActions(true)
   await p.emulateMedia({ reducedMotion: 'no-preference' })
   await p.setViewportSize({ width: 1440, height: 900 })
   let resume
@@ -132,6 +147,9 @@ try {
   try {
     await open()
     assert.equal(await state(), 'loading')
+    await checkActions(false)
+    await p.keyboard.press('Tab')
+    await checkActions(true)
     await find('header .btn').click()
     await p.getByRole('button', { name: 'Try an example trip' }).click()
     assert.equal(await state(), null)
@@ -141,6 +159,9 @@ try {
   await p.unroute('**/arrival.webp')
   await open()
   assert.equal(await find('.stepInside').count(), 0)
+  await checkActions(false)
+  await find('.hl-stage').click()
+  await checkActions(true)
   await find('.planRide').click()
   await p.waitForURL(root + '/#ride')
   await find('header[data-day]').waitFor()

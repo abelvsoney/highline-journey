@@ -89,7 +89,7 @@ Serve the silent H.264 clips locally as video/mp4 with byte ranges. A request fo
 
 ## Visual assets
 
-On a fresh visit to the top of Home, the emblem turns into a gold line, draws the sedan and sends a reflection along its roof toward the headlight. The car and headlights appear after the sweep. The normal sequence takes about 6.6 seconds after mounting, or about 4 seconds when the poster is cached. The sweep can repeat while the opening frames load. A deadline limits the wait even if a request stalls. Scroll, tap or use the reservation link to bypass it. Direct hash links, reduced motion, Save-Data and ?stills bypass the intro and prefetch.
+On a fresh visit to the top of Home, the emblem turns into a gold line, draws the sedan and sends a reflection along its roof toward the headlight. The car and headlights appear after the sweep. The normal sequence takes about 6.6 seconds after mounting, or about 4 seconds when the poster is cached. The sweep can repeat while the opening frames load. A deadline limits the wait even if a request stalls. The reservation and fare links appear after the headlights finish. Scroll, tap the scene or press Tab or Escape to bring them up immediately. Direct hash links, reduced motion, Save-Data and ?stills bypass the intro and prefetch.
 
 The 44 full-HD scroll frames total about 2.77 MB in AVIF, with matching WebP fallbacks. The loader fetches compressed frames and keeps a small decoded window near the scroll position. The Fleet still loads lazily. Touch devices prepare baggage and child-seat strips when the corresponding fields enter view. Payment prepares the selected vehicle’s entrance poster. Only the chosen animation is requested on confirmation. See [the asset register](ASSETS.md) for sources and attribution.
 

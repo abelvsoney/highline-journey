@@ -57,7 +57,7 @@ export default function Header() {
           <div className="navTools">
             <Link to="/account" aria-label="My Highline account" title="My Highline">
               <UserRound size={19} />
-              <span>{profile ? 'My account' : 'Demo account'}</span>
+              <span>{profile ? 'My account' : 'My Highline'}</span>
             </Link>
             <button
               type="button"

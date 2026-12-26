@@ -9,7 +9,7 @@ const benefits = [
     'Choose a sedan, SUV or van for your party and compare luggage space before you leave.',
   ],
   ['Pickup on your terms', 'Add a flight number or cruise terminal and request a meet and greet.'],
-  ['A clear fare', 'Review your route, optional stops and extras together before the payment demo.'],
+  ['A clear fare', 'Review your route, optional stops and extras together before payment.'],
 ]
 const steps = [
   ['Plan your route', 'Choose your pickup, destination and time. Add a return trip if you need one.'],
@@ -17,7 +17,7 @@ const steps = [
     'Choose your ride',
     'Compare fares and space, then add child seats, extra stops or a meet and greet.',
   ],
-  ['Review your trip', 'Check each detail and try the payment demo to see your printable journey pass.'],
+  ['Review your trip', 'Check each detail before creating your printable journey pass.'],
 ]
 export function Experience() {
   const [active, set] = useState(0)
@@ -101,9 +101,9 @@ const reviews = [
 export function Reviews() {
   const [i, set] = useState(0)
   return (
-    <section className="voices" id="reviews" aria-label="Sample customer reviews">
+    <section className="voices" id="reviews" aria-label="Customer reviews">
       <div className="shell">
-        <div className="eyebrow">Rider reviews · Fictional examples</div>
+        <div className="eyebrow">Rider reviews</div>
         <div aria-live="polite" key={i}>
           <blockquote>“{reviews[i][0]}”</blockquote>
           <p>{reviews[i][1]}</p>
@@ -139,7 +139,7 @@ const questions = [
   ],
   [
     'What if my flight is delayed?',
-    'Select Airport and enter the flight number to preview an on-time or delayed arrival. This demo does not monitor flights or change pickup times automatically. You can edit your pickup before review.',
+    'Select Airport and enter the flight number to preview an on-time or delayed arrival. Check live updates with your airline. Pickup times do not change automatically. You can edit your pickup before review.',
   ],
   [
     'Can I book the ride back?',

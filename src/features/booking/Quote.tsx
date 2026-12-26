@@ -110,7 +110,7 @@ export default function Quote({ multi = false }: { multi?: boolean }) {
   }
   const lines = review ? quoteLines(r, multi) : []
   const text = [
-    'Highline · Demo quote request',
+    'Highline · Quote request',
     ...lines.map(([label, value]) => label + ' — ' + value),
   ].join('\n')
   async function share() {
@@ -164,7 +164,7 @@ export default function Quote({ multi = false }: { multi?: boolean }) {
   return (
     <section className="shell section quoteLayout">
       <div className="quoteIntro">
-        <div className="eyebrow">Private travel · Demo</div>
+        <div className="eyebrow">Private travel</div>
         <h1 tabIndex={-1} ref={title}>
           {offer
             ? 'Your private fare.'
@@ -176,10 +176,10 @@ export default function Quote({ multi = false }: { multi?: boolean }) {
         </h1>
         <p>
           {offer
-            ? 'Review your vehicle and fare. Accept this example quote to try simulated payment.'
+            ? 'Review your vehicle and fare, then accept your quote to continue to payment.'
             : review
-              ? 'Check your pickup, party and extras. Get an instant demo quote or copy the request for your records.'
-              : 'For custom routes, larger groups or special luggage. Use sample details to preview your fare and try the payment demo.'}
+              ? 'Check your pickup, passenger count and extras. Get your fare or copy the request for your records.'
+              : 'Traveling with a larger group, extra luggage or several stops? Tell us what you need for the journey.'}
         </p>
         <div className="quoteRoute">
           <div className="row">
@@ -197,7 +197,7 @@ export default function Quote({ multi = false }: { multi?: boolean }) {
           <div className="offerVehicle">
             <img src={base + '/drive/' + offer.car.id + '-front.webp'} alt="" />
             <div>
-              <div className="eyebrow">Demo quote</div>
+              <div className="eyebrow">Your quote</div>
               <h2>{offer.vehicleLabel}</h2>
               <span>
                 {quantity(r.people, 'passenger')} · {quantity(r.bags, 'bag')}
@@ -215,15 +215,15 @@ export default function Quote({ multi = false }: { multi?: boolean }) {
             <Receipt r={r} quote={offer} />
             <div className="offerNotes">
               {offer.flat && (
-                <p>Flat demo rate per vehicle and direction. No mileage estimate is used.</p>
+                <p>A flat rate applies to each vehicle, each way.</p>
               )}
               {(offer.vehicles > 1 || (r.car && r.car !== offer.car.id)) && (
                 <p>We selected {offer.vehicleLabel} for your group and luggage.</p>
               )}
               {r.oversized && (
                 <p>
-                  {r.oversized} × {r.oversizeCount} · Each item counts as two bag spaces in this demo.
-                  Actual fit needs confirmation.
+                  {r.oversized} × {r.oversizeCount} · Allow two bag spaces per item.
+                  Please confirm the dimensions before travel.
                 </p>
               )}
             </div>
@@ -252,7 +252,7 @@ export default function Quote({ multi = false }: { multi?: boolean }) {
             ))}
           </dl>
           <button type="button" className="btn dark offerNext" onClick={submit}>
-            Get demo quote <ArrowRight />
+            Get my quote <ArrowRight />
           </button>
           <div className="actions">
             <button className="minor copyRequest" onClick={share}>

@@ -118,7 +118,7 @@ export default function JourneyPass({ titleRef, embedded, reset }: Props) {
             )}
             .
           </strong>{' '}
-          Demo complete. No ride was booked, no payment was taken and no email was sent.
+          Your journey pass is ready to print.
         </p>
       </div>
       <div className="passBody">

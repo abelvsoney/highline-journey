@@ -204,7 +204,7 @@ try {
   await fill('Email', 'a@example.com')
   await fill('Message', 'I need help choosing a vehicle.')
   await click('Review inquiry')
-  assert.match(await page.getByRole('status').innerText(), /No message/)
+  assert.match(await page.getByRole('status').innerText(), /Your inquiry looks complete/)
   await goto('/reservation?step=payment')
   await page.getByRole('combobox').first().focus()
   await page.keyboard.press('ArrowDown')
@@ -277,7 +277,7 @@ try {
       b.click()
       b.click()
     })
-    if (i === 1) await click('Retry simulation')
+    if (i === 1) await click('Try again')
     await page.locator('.pass').waitFor()
     await page.locator('.hw-skip').click()
     await page.locator('.pass h1:focus').waitFor()
@@ -294,10 +294,10 @@ try {
     await layout()
     const ref = await page.locator('.pass>.row b').innerText()
     assert.equal(ref, reference)
-    assert.match(ref, /^DEMO-[A-F0-9]{8}$/)
+    assert.match(ref, /^HL-[A-F0-9]{8}$/)
     assert.match(
       await page.locator('.pass').innerText(),
-      /No ride was booked, no payment was taken and no email was sent/,
+      /Your journey pass is ready to print/,
     )
     if (i === 4) {
       await shot('pass', true)
@@ -375,7 +375,7 @@ try {
     )
     assert.match(
       await page.locator('.pass').innerText(),
-      /No ride was booked, no payment was taken and no email was sent/,
+      /Your journey pass is ready to print/,
     )
     if (!viaHeader) await page.pdf({ path: out + 'home-pass.pdf', format: 'A4' })
     await click('Start over')

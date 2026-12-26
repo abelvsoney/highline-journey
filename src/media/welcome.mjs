@@ -118,14 +118,14 @@ function present(
   dialog.className = 'hw'
   dialog.dataset.mode = mode
   dialog.dataset.car = info.vehicle
-  dialog.setAttribute('aria-label', confirmed ? 'Demo confirmed. ' + info.label : info.label)
+  dialog.setAttribute('aria-label', confirmed ? 'Journey pass ready. ' + info.label : info.label)
   // Static, trusted markup only. All inputs are text nodes.
   dialog.innerHTML = `
     <div class="hw-stage">
       <div class="hw-film"><video muted playsinline disablepictureinpicture disableremoteplayback aria-hidden="true"></video></div>
       <div class="hw-shade"></div>
       <div class="hw-top"><a href="/" class="hw-home"><img alt="Highline home"></a><button type="button" class="hw-skip" autofocus></button>
-        <span class="hw-confirmed" hidden>Demo confirmed</span>
+        <span class="hw-confirmed" hidden>Pass ready</span>
       </div>
       <div class="hw-travel" aria-hidden="true">
         <div class="hw-tag"></div>
@@ -148,9 +148,9 @@ function present(
   el('.hw-home').href = import.meta.env?.BASE_URL || '/'
   el('img').src = base.replace(/\/$/, '') + '/gold.png'
   skip.textContent = confirmed ? 'Skip to pass  →' : reverse ? 'Skip to start  →' : 'Skip to cabin  →'
-  el('.hw-foot').textContent = confirmed ? 'Demo only · No charge or reservation' : info.label
+  el('.hw-foot').textContent = confirmed ? 'Highline Luxury Car Service' : info.label
   const tag = el('.hw-travel .hw-tag')
-  tag.textContent = confirmed ? 'Demo confirmed' : reverse ? 'Until next time' : 'Explore the cabin'
+  tag.textContent = confirmed ? 'Pass ready' : reverse ? 'Until next time' : 'Explore the cabin'
   const route = info.origin && info.destination
   const ends = dialog.querySelectorAll('.hw-ends bdi')
   ends[0].textContent = info.origin

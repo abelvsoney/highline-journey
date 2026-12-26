@@ -4,7 +4,7 @@ import { ArrowRight, Phone } from 'lucide-react'
 export function PhoneLink() {
   return (
     <a className="demoPhone" href="tel:+12065550100">
-      <Phone size={17} /> (206) 555-0100 <small>Demo number</small>
+      <Phone size={17} /> (206) 555-0100
     </a>
   )
 }

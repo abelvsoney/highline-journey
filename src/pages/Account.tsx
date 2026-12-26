@@ -13,11 +13,11 @@ export function Account() {
   return (
     <section className="section shell split accountLayout">
       <div>
-        <div className="eyebrow">My Highline · Demo account</div>
+        <div className="eyebrow">My Highline</div>
         <h1>{profile ? 'Welcome, ' + profile.name + '.' : 'Your travel preferences.'}</h1>
         <p className="lead">Start your next ride with a favorite pickup and vehicle.</p>
         <p>
-          Use a sample name. This profile lives in this tab until you refresh or delete it. No password
+          Your profile lives in this tab until you refresh or delete it. No password
           or sign-in is required.
         </p>
         <Link to="/#ride" className="textLink">
@@ -35,7 +35,7 @@ export function Account() {
             edit(false)
           }}
         >
-          <h2>{profile ? 'Edit preferences' : 'Create demo account'}</h2>
+          <h2>{profile ? 'Edit preferences' : 'Create account'}</h2>
           <label>
             Display name
             <input
@@ -66,7 +66,7 @@ export function Account() {
             </select>
           </label>
           <button className="btn dark">
-            <Check /> {profile ? 'Save changes' : 'Create demo account'}
+            <Check /> {profile ? 'Save changes' : 'Create account'}
           </button>
         </form>
       ) : (

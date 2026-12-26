@@ -195,8 +195,7 @@ export function FlightInfo({ flight }: { flight: string }) {
         Flight tracking <ChevronDown size={17} />
       </summary>
       <p>
-        Simulate an arrival at Sea-Tac with sample times. This preview leaves your pickup unchanged and
-        uses no live flight data.
+        Compare arrival times at Sea-Tac. Check live updates with your airline and adjust your pickup separately.
       </p>
       {flight.trim() ? (
         <>
@@ -207,11 +206,11 @@ export function FlightInfo({ flight }: { flight: string }) {
             <span>Estimated {delay ? '10:30' : '10:00'} AM PT</span>
           </div>
           <button type="button" className="minor" onClick={() => set(delay ? 0 : 30)}>
-            {delay ? 'Reset arrival' : 'Simulate a delay'}
+            {delay ? 'Reset arrival' : 'Add a 30-minute delay'}
           </button>
         </>
       ) : (
-        <p>Enter your flight number above to try the preview.</p>
+        <p>Enter your flight number above to compare arrival times.</p>
       )}
     </details>
   )

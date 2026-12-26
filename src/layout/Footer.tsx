@@ -46,8 +46,6 @@ export default function Footer() {
           </div>
         </div>
         <div className="fine">
-          Demo only. Vehicles and fares are examples. No rides are booked.
-          <br />
           <a href="https://vinish.dev/free-3d-models/vans#passenger-van">
             Passenger Van by vinish.dev
           </a>{' '}

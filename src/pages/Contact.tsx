@@ -13,8 +13,7 @@ export default function Contact() {
         <h1>How can we help?</h1>
         <p className="lead">Planning a special occasion or a trip with several stops?</p>
         <p>
-          Tell us where you’re headed and what you’d like help with. This demo checks your inquiry
-          without sending or saving it.
+          Tell us where you’re headed and what you’d like help with.
         </p>
         <PhoneLink />
         <div className="actions">
@@ -42,7 +41,7 @@ export default function Contact() {
                 ? 'Enter a valid email address.'
                 : value('message').length < 5
                   ? 'Enter a message of at least five characters.'
-                  : 'Your inquiry looks complete. No message was sent in this demo.',
+                  : 'Your inquiry looks complete.',
           )
         }}
       >

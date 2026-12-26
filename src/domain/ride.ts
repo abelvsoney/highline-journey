@@ -98,7 +98,7 @@ export function sample(r: Ride): Ride {
     ...(r.mode === 'Airport'
       ? { flight: 'AS 123' }
       : r.mode === 'Cruise'
-        ? { ship: 'Demo Voyager' }
+        ? { ship: 'Pacific Voyager' }
         : {}),
   }
 }
@@ -166,7 +166,7 @@ export function quantity(value: string, noun: string) {
 
 export function demoReference() {
   return (
-    'DEMO-' + crypto.getRandomValues(new Uint32Array(1))[0].toString(16).padStart(8, '0').toUpperCase()
+    'HL-' + crypto.getRandomValues(new Uint32Array(1))[0].toString(16).padStart(8, '0').toUpperCase()
   )
 }
 

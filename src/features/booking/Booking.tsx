@@ -43,7 +43,7 @@ const headings = [
   'Make it yours.',
   'Passenger details.',
   'Review your ride.',
-  'Simulated payment.',
+  'Payment.',
 ]
 function Review({ r, edit }: { r: Ride; edit: (i: number) => void }) {
   const sections = [
@@ -313,7 +313,7 @@ export default function Booking({ embedded = false }: { embedded?: boolean }) {
   return (
     <section className="shell booking">
       <div className="eyebrow">
-        {subtitle} · Demo only {step >= 4 && <span className="demoRef">{reference}</span>}
+        {subtitle} {step >= 4 && <span className="demoRef">{reference}</span>}
       </div>
       <Heading key={step} tabIndex={-1} ref={title}>
         {headings[step]}
@@ -507,7 +507,7 @@ export default function Booking({ embedded = false }: { embedded?: boolean }) {
                 {fill('Use sample passenger', samplePassenger)}
               </div>
               <p className="note">
-                Use sample passenger details for this demo. Your information stays in this browser.
+                Your information stays in this browser.
               </p>
               {field('name', 'Full name')}
               {field('email', 'Email', 'email')}
@@ -520,21 +520,19 @@ export default function Booking({ embedded = false }: { embedded?: boolean }) {
               <Review r={r} edit={jump} />
               {!f && (
                 <p className="notice">
-                  Review your request and get a demo quote. Accept the fare to continue to simulated
-                  payment.
+                  Review your request, then accept your quote to continue to payment.
                 </p>
               )}
             </>
           )}
           {step === 5 && (
             <>
-              <h3>Demo card</h3>
-              <p className="notice">This demo won’t charge you, book a ride or send an email.</p>
+              <h3>Payment method</h3>
+              <p className="notice">Review your total before creating your journey pass.</p>
               <div className="card">••••　••••　••••　4242</div>
               {failed && (
                 <p role="alert">
-                  The simulation was interrupted. Your trip details are saved on this page. Please try
-                  again.
+                  We couldn’t prepare your pass. Your trip details are still here. Please try again.
                 </p>
               )}
               {busy && (
@@ -561,8 +559,8 @@ export default function Booking({ embedded = false }: { embedded?: boolean }) {
                   ? busy
                     ? 'Processing…'
                     : failed
-                      ? 'Retry simulation'
-                      : 'Simulate payment · ' + usd(f!.total)
+                      ? 'Try again'
+                      : 'Create journey pass · ' + usd(f!.total)
                   : step === 4
                     ? 'Continue to payment'
                     : 'Continue'}

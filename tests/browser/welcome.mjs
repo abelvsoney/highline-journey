@@ -95,7 +95,7 @@ async function payment(i, extras = false) {
   assert.equal(await find('.pass').count(), 1)
   assert.match(
     await find('.pass .success').innerText(),
-    /Welcome aboard, Alex.*No ride was booked, no payment was taken/,
+    /Welcome aboard, Alex.*Your journey pass is ready to print/,
   )
   return ref
 }

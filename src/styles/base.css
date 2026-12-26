@@ -273,6 +273,49 @@ h3,
   gap: 28px;
   flex-wrap: wrap;
 }
+.pairedLinks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(12px, 2vw, 28px);
+  max-width: 330px;
+}
+.pairedLinks .textLink {
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 48px;
+}
+.buttonPair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 154px), 1fr));
+  gap: 12px;
+  align-items: stretch;
+  max-width: 480px;
+  margin-inline: auto;
+}
+.actions.buttonPair {
+  margin-inline: 0;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 195px), 1fr));
+}
+.helpStrip .actions.buttonPair {
+  flex: 1 1 410px;
+}
+.buttonPair .btn {
+  gap: 9px;
+  padding-inline: 10px;
+  text-align: center;
+}
+.btn.outline {
+  border: 1px solid currentColor;
+}
+.btn.outline:hover {
+  background: #cc91260f;
+  border-color: var(--ochre);
+}
+@media (max-width: 360px) {
+  .pairedLinks .textLink {
+    font-size: 13px;
+  }
+}
 .section {
   padding-block: clamp(68px, 7.5vw, 140px);
   scroll-margin-top: var(--head);

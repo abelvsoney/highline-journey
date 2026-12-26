@@ -593,7 +593,7 @@ export default function Booking({ embedded = false }: { embedded?: boolean }) {
             {step > 0 && (
               <button
                 type="button"
-                className="minor"
+                className="btn outline"
                 disabled={busy}
                 onClick={() => jump(step - 1)}
               >

@@ -75,9 +75,9 @@ function Preferences({ profile: p, done }: { profile: Profile; done: () => void 
           {error}
         </p>
       )}
-      <div className="accountActions">
+      <div className="buttonPair">
         <button className="btn dark">Save changes</button>
-        <button type="button" className="accountText" onClick={done}>
+        <button type="button" className="btn outline" onClick={done}>
           Cancel
         </button>
       </div>

@@ -17,8 +17,8 @@ export function Help() {
           <h2>Let’s plan something exceptional.</h2>
           <PhoneLink />
         </div>
-        <div className="actions">
-          <Link className="textLink" to="/contact">
+        <div className="actions buttonPair">
+          <Link className="btn outline" to="/contact">
             Contact Highline <ArrowRight />
           </Link>
           <Link className="btn gold" to="/quote">

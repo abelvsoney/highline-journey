@@ -161,7 +161,7 @@
   border-top: 1px solid var(--line);
   padding-top: 24px;
 }
-.formActions .btn {
+.formActions .btn:last-child {
   margin-left: auto;
 }
 .error {
@@ -885,7 +885,11 @@
     width: 26%;
   }
   .formActions {
-    flex-wrap: wrap;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .formActions .btn:last-child {
+    margin-left: 0;
   }
   .booking li[aria-current] span {
     position: absolute;

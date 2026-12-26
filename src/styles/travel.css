@@ -162,7 +162,7 @@ footer .fine {
 .journeys .eyebrow,
 .journeys .textLink,
 .journeys em,
-.helpStrip .textLink,
+.helpStrip .btn.outline,
 .helpStrip .demoPhone svg,
 .skyline {
   color: var(--gold);
@@ -691,9 +691,6 @@ footer .fine {
   .how > div + div {
     gap: 24px;
   }
-  .helpStrip .actions {
-    gap: 18px;
-  }
   .guides > div:last-child {
     gap: 48px;
   }
@@ -779,10 +776,6 @@ footer .fine {
   .waypoints input {
     padding-inline: 8px;
   }
-  .helpStrip .actions {
-    align-items: start;
-    flex-direction: column;
-  }
   .fareSpread .skyline {
     display: none;
   }
@@ -820,6 +813,11 @@ footer .fine {
 }
 .offerNext svg {
   flex: none;
+}
+.quoteSheet .actions > .minor {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
 }
 .quoteSheet .actions {
   justify-content: space-between;

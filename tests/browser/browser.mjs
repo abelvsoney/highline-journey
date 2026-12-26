@@ -205,7 +205,17 @@ try {
   await fill('Message', 'I need help choosing a vehicle.')
   await click('Review my inquiry')
   await page.locator('#inquiryTitle:focus').waitFor()
-  assert.match(await page.getByRole('status').innerText(), /Nothing has been sent/)
+  assert.match(await page.getByRole('status').innerText(), /Check your details/)
+  const checkPair = async (selector) => {
+    const dimensions = await page.locator(selector).evaluateAll((els) => els.map((el) => {
+      const style = getComputedStyle(el)
+      return [el.offsetWidth, el.offsetHeight, style.fontSize, style.lineHeight, style.fontWeight]
+    }))
+    assert.equal(dimensions.length, 2)
+    assert.deepEqual(dimensions[0], dimensions[1])
+  }
+  await checkPair('.pairedLinks > a')
+  await checkPair('.inquiryBody .buttonPair > *')
   assert.deepEqual(await page.locator('.inquiryReview dd').allTextContents(), [
     'Test Passenger', 'a@example.com', 'I need help choosing a vehicle.',
   ])
@@ -216,6 +226,16 @@ try {
   await click('Review my inquiry')
   assert.equal(await page.locator('.inquiryReview dd').last().innerText(), 'How much luggage fits in the van?')
   await layout()
+  const beforeSend = requests.length
+  await click('Send inquiry')
+  await page.locator('#thanksTitle:focus').waitFor()
+  assert.match(await page.locator('#thanksTitle').innerText(), /Thank you, Test/)
+  // The personalized heading can load the italic display font on first use.
+  assert.deepEqual(requests.slice(beforeSend).filter(url=>!url.endsWith('.woff2')), [])
+  await checkPair('.inquiryComplete .buttonPair > *')
+  await click('New inquiry')
+  await page.locator('input[name=name]:focus').waitFor()
+  for (const name of ['Name','Email','Message']) assert.equal(await page.getByLabel(name,{exact:true}).inputValue(),'')
   await goto('/reservation?step=payment')
   await page.getByRole('combobox').first().focus()
   await page.keyboard.press('ArrowDown')

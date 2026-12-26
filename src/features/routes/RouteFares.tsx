@@ -136,7 +136,7 @@ export function Areas() {
           ))}
         </div>
         <p>Going farther or visiting several cities?</p>
-        <div className="actions">
+        <div className="actions pairedLinks">
           <Link to="/quote" className="textLink">
             Custom quote <ArrowRight />
           </Link>

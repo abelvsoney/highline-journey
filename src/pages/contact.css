@@ -66,18 +66,112 @@
   margin: 4px 0 0;
   white-space: pre-wrap;
 }
+
+.inquiryComplete {
+  padding: var(--inset);
+  overflow: clip;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+.inquiryComplete .eyebrow {
+  justify-content: center;
+  white-space: nowrap;
+  gap: 10px;
+}
+.inquiryComplete .eyebrow::after {
+  content: '';
+  width: 46px;
+  height: 1px;
+  background: var(--ochre);
+}
+.inquiryComplete h2 {
+  margin: 16px 0 10px;
+  font-size: clamp(29px, min(9vw, 34px + 1vw), 64px);
+  outline: none;
+  scroll-margin-top: calc(var(--head) + 200px);
+}
+.inquiryComplete h2 em {
+  color: #976311;
+}
+[data-night] .inquiryComplete h2 em {
+  color: var(--gold);
+}
+.inquiryComplete #thanksStatus {
+  color: var(--muted, #475370);
+  margin: 0 auto 32px;
+}
+.deliveryArt {
+  display: grid;
+  place-items: center;
+  position: relative;
+  min-height: 118px;
+  margin-bottom: 24px;
+}
+.deliveryArt::before {
+  content: '';
+  position: absolute;
+  height: 1px;
+  width: 100%;
+  background: linear-gradient(90deg, transparent, var(--ochre), transparent);
+}
+.deliveryArt span {
+  grid-area: 1/1;
+  display: grid;
+  place-items: center;
+  position: relative;
+  color: var(--gold);
+}
+.envelope {
+  opacity: 0;
+}
+.sentMark {
+  width: 86px;
+  height: 86px;
+  border: 1px solid var(--gold);
+  border-radius: 50%;
+  background: var(--navy);
+  outline: 1px solid var(--ochre);
+  outline-offset: 7px;
+}
 @media (prefers-reduced-motion: no-preference) {
-  .inquiryBanner > span {
-    animation: inquiry-ring 0.38s ease-out both;
+  .envelope {
+    animation: send-letter 0.8s cubic-bezier(0.5, 0, 0.5, 1) both;
   }
-  .inquiryBanner svg path {
+  .deliveryArt .envelope {
+    color: inherit;
+  }
+  .sentMark {
+    animation: inquiry-ring 0.48s 0.55s ease-out both;
+  }
+  .sentMark path {
     stroke-dasharray: 26;
-    animation: inquiry-check 0.44s 0.19s ease-out both;
+    animation: inquiry-check 0.38s 0.83s ease-out both;
+  }
+  .inquiryComplete :is(.eyebrow, h2, p, .buttonPair) {
+    animation: thanks-in 0.42s 0.6s both;
+  }
+  .inquiryComplete .buttonPair:focus-within {
+    animation: none;
+  }
+  @keyframes send-letter {
+    0% {
+      opacity: 0;
+      transform: translate(-80px, 18px) rotate(-12deg);
+    }
+    32%,
+    52% {
+      opacity: 1;
+      transform: none;
+    }
+    100% {
+      opacity: 0;
+      transform: translate(124px, -50px) rotate(-14deg) scale(0.62);
+    }
   }
   @keyframes inquiry-ring {
     from {
       opacity: 0;
-      transform: scale(0.7);
+      transform: scale(0.65);
     }
   }
   @keyframes inquiry-check {
@@ -86,6 +180,12 @@
     }
     to {
       stroke-dashoffset: 0;
+    }
+  }
+  @keyframes thanks-in {
+    from {
+      opacity: 0;
+      transform: translateY(7px);
     }
   }
 }

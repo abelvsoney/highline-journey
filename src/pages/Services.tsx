@@ -58,11 +58,11 @@ export function ServiceDetail() {
         <h1>{s.name}.</h1>
         <p className="lead">{s.copy}</p>
         <p>{s.detail}</p>
-        <div className="actions">
+        <div className="actions buttonPair">
           <Link to={'/reservation?service=' + s.id} className="btn dark">
             Reserve a Ride <ArrowRight />
           </Link>
-          <Link className="textLink" to={'/fleet?service=' + s.id}>
+          <Link className="btn outline" to={'/fleet?service=' + s.id}>
             Compare vehicles <ArrowRight />
           </Link>
         </div>

@@ -73,6 +73,13 @@ try {
   // Every directed pair, including switching immediately after arrival.
   for (const id of ['suv', 'van', 'sedan', 'van', 'suv', 'sedan']) {
     const key = old + '-to-' + id
+    await frame.evaluate((node) => {
+      node.addEventListener('ended', () => {
+        const img = node.querySelector('img')
+        img.dataset.atEnd = img.complete && img.naturalWidth === 1920
+          ? img.currentSrc.split('/').pop().split('-')[0] : 'missing'
+      }, { capture: true, once: true })
+    })
     await tab(id).click()
     await ready()
     const details = await clip.evaluate((v) => [
@@ -106,6 +113,9 @@ try {
       await clip.evaluate((v) => v.play())
     }
     await parked(id)
+    // A late image request used to let the outgoing vehicle flash through
+    // when the film was removed. The backing photo must already be decoded.
+    assert.equal(await frame.locator('img').evaluate((img) => img.dataset.atEnd), id)
     await checkSkyline()
     await shot(key)
     old = id

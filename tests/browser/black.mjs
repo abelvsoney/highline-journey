@@ -251,6 +251,8 @@ try {
   await move(37)
   await landed(37)
   await page.route('**/sequence/*.webp', (r) => r.abort())
+  // Use a fresh navigation to keep the already-prefetched sequence out of this failure case.
+  await go('/?offline#main')
   await move(18)
   await page.waitForSelector('.hl-journey[data-still=true]')
   await page.locator('header .btn').click()

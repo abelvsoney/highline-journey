@@ -103,6 +103,15 @@ export function extras(root, { base = '/highline/welcome', black = '/highline/bl
 
   const preview = createPreview(img, base, black, compartment)
   let disposed = false
+  const field = root.closest('.quantityField')
+  const control = field?.querySelector('.quantityControl')
+  const people = field?.closest('.capacityFields')?.querySelector('.numericField')
+  const preparePeople = () => preview.prepare('people')
+  const prepareField = () =>
+    preview.prepare(field.dataset.kind, Number(control.querySelector('input')?.value))
+  control?.addEventListener('pointerenter', prepareField)
+  people?.addEventListener('pointerenter', preparePeople)
+  people?.addEventListener('focusin', preparePeople)
   return {
     update(data) {
       if (disposed) return
@@ -135,6 +144,9 @@ export function extras(root, { base = '/highline/welcome', black = '/highline/bl
     },
     destroy() {
       disposed = true
+      control?.removeEventListener('pointerenter', prepareField)
+      people?.removeEventListener('pointerenter', preparePeople)
+      people?.removeEventListener('focusin', preparePeople)
       preview.destroy()
       root.replaceChildren()
       root.classList.remove('hw-extras')

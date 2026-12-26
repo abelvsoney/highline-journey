@@ -47,11 +47,13 @@ try {
   const show = async (file) => el(stage + ':not([data-motion]) img[src$="' + file + '.webp"]').waitFor()
   const trace = async () =>
     page.evaluate(() => {
+      window.traceObserver?.disconnect()
       window.poses = []
       const stage = document.querySelector('.preview .hw-look')
-      new MutationObserver(() =>
-        window.poses.push([stage.dataset.motion, stage.dataset.vehicle, +stage.dataset.pose]),
-      ).observe(stage, { attributeFilter: ['data-pose'] })
+      window.traceObserver = new MutationObserver(() => {
+        window.poses.push([stage.dataset.motion, stage.dataset.vehicle, +stage.dataset.pose])
+      })
+      window.traceObserver.observe(stage, { attributeFilter: ['data-pose'] })
     })
   await go()
   await parked('sedan')
@@ -61,7 +63,8 @@ try {
   await shot('sedan')
   await el('#people').fill('4')
   await motion('leaving')
-  await page.waitForTimeout(325)
+  await el(stage + ' canvas').waitFor()
+  await page.waitForTimeout(235)
   await shot('leaving')
   await motion('arriving')
   await page.waitForTimeout(120)
@@ -75,7 +78,9 @@ try {
     ['arriving', 'suv'],
   ]) {
     const poses = path.filter(([name, car]) => name === type && id === car).map((row) => row[2])
-    assert.ok(poses.length >= 14 && poses.every((n, i) => !i || n === poses[i - 1] + 1))
+    // A slow paint can skip one position, but the wheels must keep moving forward.
+    assert.ok(poses.length >= 15 && poses.every((n, i) => !i || [1, 2].includes(n - poses[i - 1])))
+    assert.ok(poses.at(-1) - poses[0] >= 27)
   }
   await el('#people').fill('7')
   await motion('leaving')
@@ -94,11 +99,16 @@ try {
       await click('Try an example trip')
       await el('.capacityFields').evaluate((node) => node.scrollIntoView({ block: 'center' }))
       await parked(id)
+      await trace()
       await el('#bags').focus()
       await motion('opening')
       await page.waitForTimeout(260)
       await shot(id + '-rear')
       await show('/bags-02')
+      const boot = await page.evaluate(() => window.poses.map((row) => row[2]))
+      assert.equal(boot[0], 1)
+      assert.equal(boot.at(-1), 51)
+      assert.ok(boot.every((pose, i) => !i || [1, 2].includes(pose - boot[i - 1])))
       await shot(id + '-loaded')
       await click('Remove a bag')
       await show('/bags-01')
@@ -134,12 +144,12 @@ try {
         frame.src = src
         await frame.decode()
         const ctx = document.createElement('canvas').getContext('2d')
-        ctx.drawImage(frame, 0, 0, 192, 54)
-        return Array.from({ length: 18 }, (_, i) => {
+        ctx.drawImage(frame, 0, 0, 192, 108)
+        return Array.from({ length: 36 }, (_, i) => {
           const pixels = ctx.getImageData((i % 6) * 32, Math.floor(i / 6) * 18, 32, 18).data
           return pixels.reduce((sum, v, k) => sum + (k % 4 === 3 ? 0 : v), 0) / (32 * 18 * 3)
         })
-      }, root + '/highline/welcome/preview/' + id + '/door.webp')
+      }, root + '/highline/welcome/preview/hd/' + id + '/door.webp')
       assert.ok(Math.min(...luminance) > 4, 'Every door pose must be visible')
       await trace()
       await el('#stops').focus()
@@ -153,7 +163,10 @@ try {
       const reversal = await page.evaluate(() =>
         window.poses.map((row) => row[2]).filter((n, i, a) => !i || n !== a[i - 1]),
       )
-      assert.deepEqual(reversal, Array.from({ length: 31 }, (_, i) => 30 - i))
+      assert.equal(reversal[0], 60)
+      assert.equal(reversal.at(-1), 0)
+      assert.ok(reversal.every((pose, i) => !i || [1, 2].includes(reversal[i-1] - pose)))
+      await el(stage + ' canvas').waitFor({ state: 'hidden' })
       await shot(id + '-parked')
       await el('#seats').focus()
       await motion('stepping-in')

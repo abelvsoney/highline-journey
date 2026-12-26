@@ -30,7 +30,8 @@
     width: clamp(72px, 8vw, 148px);
     aspect-ratio: 2.2;
     background: url('/emblem.png') center/contain no-repeat;
-    translate: -50% -50%;
+    /* The independent roof line starts below the emblem’s clear space. */
+    translate: -50% -135%;
     animation: seal-breathe 1s ease-in-out alternate infinite;
   }
   .arrivalLine,
@@ -57,7 +58,7 @@
     animation: seal-close 740ms ease-in both;
   }
   .hl-stage[data-quick][data-ignition]:not([data-ignition='loading']) .arrivalSeal {
-    animation-duration: 540ms;
+    animation-duration: 420ms;
   }
   .hl-stage[data-ignition='drawing'] .arrivalLine {
     animation: coach-line 1180ms 410ms both;
@@ -72,15 +73,16 @@
     animation: coach-detail 800ms 1320ms both;
   }
   .hl-stage[data-quick][data-ignition='drawing'] .arrivalLine {
-    animation-duration: 850ms;
-    animation-delay: 290ms;
+    animation-duration: 720ms;
+    animation-delay: 210ms;
   }
   .hl-stage[data-quick][data-ignition='drawing'] .arrivalDetail {
-    animation-duration: 780ms;
-    animation-delay: 610ms;
+    animation-duration: 630ms;
+    animation-delay: 500ms;
   }
   .hl-stage[data-quick][data-ignition='drawing'] .arrivalGlass {
-    animation-delay: 1040ms;
+    animation-duration: 300ms;
+    animation-delay: 840ms;
   }
   .hl-stage[data-quick][data-ignition='drawing'] .arrivalRims {
     animation-duration: 530ms;
@@ -108,7 +110,7 @@
     --reveal: 1700ms;
   }
   .hl-stage[data-quick][data-ignition='revealing'] {
-    --reveal: 1110ms;
+    --reveal: 860ms;
   }
   .hl-stage[data-ignition='revealing'] .arrivalLine {
     animation: line-release var(--reveal) both;
@@ -153,18 +155,8 @@
     }
   }
   @keyframes seal-close {
-    0%,
-    26% {
-      transform: scale(1);
-    }
-    88% {
-      opacity: 1;
-      transform: scale(1.35, 0.035);
-    }
-    100% {
-      opacity: 0;
-      transform: scale(1.48, 0.01);
-    }
+    0%, 40% { opacity: 1; }
+    100% { opacity: 0; }
   }
   @keyframes coach-line {
     0% {

@@ -8,7 +8,7 @@ The design follows a passenger from the curb to the rear seat. A native scroll b
 
 ## Planning a ride
 
-Choose **View sample fares** on the homepage to start with one of four popular routes. **Routes** opens `/areas`, where you can reverse the trip and compare the same fare calculations as the planner. The homepage also covers the Highline experience, how to book, fictional rider reviews, common questions and help. The header offers a dark theme and My Highline. Only the theme persists across refreshes.
+Choose **View sample fares** on the homepage to start with one of four popular routes. **Routes** opens `/areas`, where you can reverse the trip and compare the same fare calculations as the planner. The homepage also covers the Highline experience, how to book, fictional rider reviews, common questions and help. The header offers a dark theme and My Highline. Only the theme and a flag for the completed homepage intro persist across refreshes.
 
 - For an airport or cruise return, check **Include a return ride**. Entering an airport flight number unlocks an example delay preview. It leaves pickup times unchanged.
 - **Bag types & oversized items** splits the total into checked bags and carry-ons. Personal items are separate. Oversized luggage requires a quote. Under Extras, add stops, optionally name them, change their order or remove them.
@@ -33,7 +33,7 @@ Open http://127.0.0.1:5173/ for development. In shells without the Windows npm w
 - `/services` has six settings. Detail URLs include `/services/airport` and `/services/wedding`. Choose **Compare vehicles** to carry the service through class selection. Open **Compare all classes** on Home or Fleet to compare seats, bags, transfers and hourly rates. Select a class to continue with your saved trip. Classes that cannot fit the current group or luggage show **Over capacity**.
 - `/reservation` opens the form directly. Pick a type, select **Try an example trip**, choose a class, customize extras and continue. Sample passenger details are fictional. The payment screen only displays a dummy ending in 4242. The same demo reference appears at review, retry and confirmation. After the door opens, choose **View journey pass** to see the printable details. The gold logo returns to Home and keeps the pass available through **View journey pass** on the opening scene. **Skip to pass** is available during the approach. **Print pass** uses the browser print dialog. **Start over** discards the ride.
 - `/reservation?retry` simulates one interrupted payment so the retry path can be tested. The in-memory draft follows the visitor across internal routes. Refresh or start over to clear it. Step numbers in URLs cannot bypass validation.
-- `/contact` checks a sample inquiry locally. Neither form transmits or persists details. No booking, payment, dispatch, flight lookup, email or quote request is made.
+- `/contact` validates an inquiry locally, then shows an editable summary. Neither form transmits or persists details. No booking, payment, dispatch, flight lookup, email or quote request is made.
 
 ## Project structure
 
@@ -89,7 +89,7 @@ Serve the silent H.264 clips locally as video/mp4 with byte ranges. A request fo
 
 ## Visual assets
 
-On a fresh visit to the top of Home, the emblem turns into a gold line, draws the sedan and sends a reflection along its roof toward the headlight. The car and headlights appear after the sweep. The normal sequence takes about 6.6 seconds after mounting, or about 4 seconds when the poster is cached. The sweep can repeat while the opening frames load. A deadline limits the wait even if a request stalls. The reservation and fare links appear after the headlights finish. Scroll, tap the scene or press Tab or Escape to bring them up immediately. Direct hash links, reduced motion, Save-Data and ?stills bypass the intro and prefetch.
+On a fresh visit to the top of Home, a gold line emerges below the intact emblem, draws the sedan and sends a reflection along its roof toward the headlight. The car and headlights appear after the sweep. The normal sequence takes about 6.6 seconds after mounting, or about 3.1 seconds on later visits in the same browser. A single local flag records a completed intro. If storage is unavailable, the full sequence remains available. The shorter version waits for the opening poses and continues loading the remaining frames in the background. The sweep can repeat while the opening frames load. A deadline limits the wait even if a request stalls. The reservation and fare links appear after the headlights finish. Scroll, tap the scene or press Tab or Escape to bring them up immediately. Direct hash links, reduced motion, Save-Data and ?stills bypass the intro and prefetch.
 
 The 44 full-HD scroll frames total about 2.77 MB in AVIF, with matching WebP fallbacks. The loader fetches compressed frames and keeps a small decoded window near the scroll position. The Fleet still loads lazily. Touch devices prepare baggage and child-seat strips when the corresponding fields enter view. Payment prepares the selected vehicle’s entrance poster. Only the chosen animation is requested on confirmation. See [the asset register](ASSETS.md) for sources and attribution.
 

@@ -33,7 +33,6 @@
 .accountArt img {
   width: 94px;
   margin-bottom: 26px;
-  filter: drop-shadow(0 2px 12px #000e30);
 }
 .accountLayout .accountArt p {
   font:

@@ -659,7 +659,11 @@ textarea {
     --head: 60px;
   }
   .brand img:first-child {
-    width: 180px;
+    display: none;
+  }
+  .brand img + img {
+    display: block;
+    width: 76px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

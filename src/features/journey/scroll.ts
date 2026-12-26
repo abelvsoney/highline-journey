@@ -12,6 +12,14 @@ export const approachFrame = (p: number) => Math.round(44 * clip(p / 0.78))
 
 // The first home visit gets the signature. Returning to a booking never replays it.
 let introduced = false
+const introKey = 'highline.intro:' + import.meta.env.BASE_URL
+function hasSeenIntro() {
+  try {
+    return localStorage.getItem(introKey) === '1'
+  } catch {
+    return false
+  }
+}
 
 // Adapted from Black Journey. Keep the displayed pose moving toward the current scroll target.
 export function mountApproach({ section, stage, layer, base, onScene }: Host) {
@@ -97,6 +105,7 @@ export function mountApproach({ section, stage, layer, base, onScene }: Host) {
   const started = performance.now()
   const playIntro =
     !introduced && !stills && !preference.matches && !location.hash && !scrollY && !document.hidden
+  const quick = playIntro && hasSeenIntro()
   introduced = true
   let timer = 0, bend = 0
   let lampReady = false
@@ -106,6 +115,7 @@ export function mountApproach({ section, stage, layer, base, onScene }: Host) {
   ]
   if (playIntro) {
     stage.dataset.ignition = 'loading'
+    if (quick) stage.dataset.quick = ''
     for (const action of actions) action?.setAttribute('inert', '')
     window.addEventListener('keydown', skipByKey)
     timer = window.setTimeout(skipIntro, 4000)
@@ -127,6 +137,13 @@ export function mountApproach({ section, stage, layer, base, onScene }: Host) {
     // An intentional skip restores controls immediately, without an entrance delay.
     skipIntro()
     if (preference.matches) return
+    if (!quick) {
+      try {
+        localStorage.setItem(introKey, '1')
+      } catch {
+        // Storage is optional, including in private browsing.
+      }
+    }
     for (const action of actions) {
       action?.animate?.(
         [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'translateY(0)' }],
@@ -141,24 +158,19 @@ export function mountApproach({ section, stage, layer, base, onScene }: Host) {
     pump()
     warm()
     clearTimeout(timer)
-    // A cache hit on the poster makes a shorter drawing possible. Both paths
-    // keep the glint moving until the scroll frames and lighting are ready.
-    const entry = performance.getEntriesByName(poster.currentSrc)[0] as PerformanceResourceTiming | undefined
-    // A revalidated cached response has headers but no encoded body.
-    const quick = entry && entry.duration < 120 &&
-      (entry.transferSize === 0 || (entry.transferSize === 300 && entry.encodedBodySize === 0))
-    if (quick) stage.dataset.quick = ''
-    const sweep = quick ? 850 : 1450
+    // A completed visit is more reliable than timing the poster's HTTP response.
+    // On return, keep warming the full sequence behind the opening frames.
+    const sweep = quick ? 650 : 1450
     stage.style.setProperty('--sweep', sweep + 'ms')
-    const deadline = started + 8900
+    const deadline = started + (quick ? 3350 : 8900)
     function finishSweep() {
-      const buffered = ready.size >= lastPose && lampReady && opening.every((url) => cache.has(url))
+      const buffered = ready.size >= (quick ? 12 : lastPose) && lampReady && opening.every((url) => cache.has(url))
       if (!buffered && performance.now() + sweep <= deadline) {
         timer = window.setTimeout(finishSweep, sweep)
         return
       }
       stage.dataset.ignition = 'revealing'
-      timer = window.setTimeout(finishIntro, quick ? 1150 : 1740)
+      timer = window.setTimeout(finishIntro, quick ? 900 : 1740)
     }
     function reflect() {
       stage.dataset.ignition = 'reflecting'
@@ -166,10 +178,12 @@ export function mountApproach({ section, stage, layer, base, onScene }: Host) {
     }
     function draw() {
       stage.dataset.ignition = 'drawing'
-      bend = window.setTimeout(() => layer.querySelector('animate')?.beginElement?.(), quick ? 540 : 760)
-      timer = window.setTimeout(reflect, quick ? 1540 : 2240)
+      const roof = layer.querySelector('animate')
+      if (quick) roof?.setAttribute('dur', '.51s')
+      bend = window.setTimeout(() => roof?.beginElement?.(), quick ? 420 : 760)
+      timer = window.setTimeout(reflect, quick ? 1240 : 2240)
     }
-    timer = window.setTimeout(draw, Math.max(0, (quick ? 380 : 1200) - (performance.now() - started)))
+    timer = window.setTimeout(draw, Math.max(0, (quick ? 300 : 1200) - (performance.now() - started)))
   }
   // Start with the parked car. Only the illuminated area of the matching plate is needed.
   function lightCar() {

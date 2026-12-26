@@ -28,7 +28,7 @@ export function Policies() {
         ],
         [
           'Privacy',
-          'Ride drafts and profiles are held in browser memory and cleared on refresh. Your light or dark theme preference stays on this device. If you copy a quote or print a pass, that copy remains under your control.',
+          'Ride drafts and profiles are held in browser memory and cleared on refresh. This browser remembers your theme and whether you’ve seen the full introduction. If you copy a quote or print a pass, that copy remains under your control.',
         ],
       ].map(([title, body]) => (
         <div key={title}>

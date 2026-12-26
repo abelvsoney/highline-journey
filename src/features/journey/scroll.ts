@@ -30,10 +30,11 @@ export function mountApproach({ section, stage, layer, base, onScene }: Host) {
   const preference = matchMedia('(prefers-reduced-motion: reduce)')
   const stills = device.connection?.saveData || new URLSearchParams(location.search).has('stills')
   const small = (device.deviceMemory ?? 8) <= 4
+  const mobile = document.documentElement.hasAttribute('data-mobile-start')
   const header = document.querySelector<HTMLElement>('.homeHeader')!
   // A decoded 1080p image occupies about 8 MiB. Keep only a short look-ahead.
-  const limit = small ? 4 : 7
-  const neighbours = small ? [1, 2, -1] : [1, 2, -1, 3, -2, 4]
+  const limit = small ? 4 : mobile ? 5 : 7
+  const neighbours = small || mobile ? [1, 2, -1] : [1, 2, -1, 3, -2, 4]
   const cache = new Map<string, HTMLImageElement>(),
     active = new Map<string, HTMLImageElement>(),
     failed = new Set<string>()
@@ -41,8 +42,10 @@ export function mountApproach({ section, stage, layer, base, onScene }: Host) {
   // for painting. A tap or a fast scroll can promote a queued image immediately.
   const pending = new Set<HTMLImageElement>()
   const ready = new Set<string>()
-  const parallel = /2g|3g/.test(device.connection?.effectiveType ?? '') ? 3 : 6
+  const slow = /2g|3g/.test(device.connection?.effectiveType ?? '')
+  const parallel = mobile ? (slow ? 2 : 4) : slow ? 3 : 6
   const lastPose = 44
+  let warming = false
   let nextWarm = 1
   let useAvif = true
   function loadFrame(url: string, priority: 'low' | 'high') {
@@ -73,7 +76,9 @@ export function mountApproach({ section, stage, layer, base, onScene }: Host) {
   const downloads = new Map<string, ReturnType<typeof loadFrame>>()
   function warm() {
     if (!alive || !visible || document.hidden || preference.matches || stills || fallback) return
-    while (nextWarm <= lastPose && pending.size < parallel) {
+    // Count in-flight opening poses against the mobile download budget too.
+    const budget = mobile ? parallel - active.size : parallel
+    while (nextWarm <= lastPose && pending.size < budget) {
       const url = frameURL(base, nextWarm++)
       if (active.has(url) || cache.has(url) || downloads.has(url) || failed.has(url)) continue
       const job = loadFrame(url, 'low')
@@ -152,8 +157,9 @@ export function mountApproach({ section, stage, layer, base, onScene }: Host) {
     }
   }
   function reveal() {
-    if (!alive || stage.dataset.ignition !== 'loading' || nextWarm !== 1) return
-    const opening = (small ? [1, 2] : [1, 2, 3]).map((i) => frameURL(base, i))
+    if (!alive || stage.dataset.ignition !== 'loading' || warming) return
+    warming = true
+    const opening = (small || mobile ? [1, 2] : [1, 2, 3]).map((i) => frameURL(base, i))
     queue = [...opening]
     pump()
     warm()
@@ -235,7 +241,10 @@ export function mountApproach({ section, stage, layer, base, onScene }: Host) {
     show(displayed)
   }
   function pump() {
-    while (alive && visible && !document.hidden && active.size < (small ? 2 : 3) && queue.length) {
+    // Leave room for the exact scroll target when speculative decoding is busy.
+    while (alive && visible && !document.hidden && queue.length) {
+      const slots = mobile && queue[0] !== dest ? 2 : small ? 2 : 3
+      if (active.size >= slots) break
       const url = queue.shift()!
       if (cache.has(url) || active.has(url) || failed.has(url)) continue
       const { image, loaded } = downloads.get(url) ?? loadFrame(url, url === dest ? 'high' : 'low')
@@ -247,11 +256,12 @@ export function mountApproach({ section, stage, layer, base, onScene }: Host) {
       image.setAttribute('aria-hidden', 'true')
       if (url === dest) image.fetchPriority = 'high'
       loaded
-        .then((ok) => {
+        .then(async (ok) => {
           if (!ok) throw new Error('Unavailable journey frame')
-          return image.decode()
-        })
-        .then(() => {
+          // A quick swipe can move past queued neighbours before their bytes arrive.
+          if (mobile && (!visible || document.hidden ||
+            (wanted > 0 && Math.abs(Number(image.dataset.pose) - wanted) > 2))) return
+          await image.decode()
           if (!alive || !visible) return
           cache.set(url, image)
           paint(url)
@@ -271,6 +281,7 @@ export function mountApproach({ section, stage, layer, base, onScene }: Host) {
         .finally(() => {
           active.delete(url)
           pump()
+          if (mobile && warming) warm()
         })
     }
   }
@@ -302,7 +313,7 @@ export function mountApproach({ section, stage, layer, base, onScene }: Host) {
       }
     }
     pump()
-    if (wanted && nextWarm > 1) warm()
+    if (wanted && warming) warm()
   }
   function tick() {
     raf = 0

@@ -146,6 +146,20 @@ footer .fine {
   gap: 8%;
   align-items: start;
 }
+/* Keep deep links in the document while skipping layout and paint below the
+   planner. Remember measured heights when a section scrolls out of view. */
+@media screen {
+  [data-mobile-start] #ride ~ section {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto 800px;
+  }
+  [data-mobile-start] #ride ~ :is(.voices, .helpStrip) {
+    contain-intrinsic-block-size: auto 340px;
+  }
+  [data-mobile-start] #ride ~ .experience {
+    contain-intrinsic-block-size: auto 1400px;
+  }
+}
 .journeys,
 .experience,
 .voices,

@@ -18,7 +18,6 @@ import { withPreferences, type Journey, type Profile } from '../state/membership
 import { Access } from '../features/account/Access'
 import { scheduleLabel } from '../features/booking/ScheduleField'
 import JourneyPass from '../features/booking/JourneyPass'
-import '../features/account/account.css'
 
 function Preferences({ profile: p, done }: { profile: Profile; done: () => void }) {
   const { updateProfile } = useRide()

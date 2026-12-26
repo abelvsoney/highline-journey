@@ -22,6 +22,7 @@
     "test:arrival": "node tests/browser/arrival.mjs",
     "test:definition": "node tests/browser/definition.mjs",
     "test:performance": "node tests/browser/performance.mjs",
+    "test:mobile-loading": "node tests/browser/mobile-loading.mjs",
     "test:welcome": "node tests/browser/welcome.mjs",
     "test:black": "node tests/browser/black.mjs",
     "test:browser": "node tests/browser/browser.mjs",

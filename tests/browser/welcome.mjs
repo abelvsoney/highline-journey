@@ -147,6 +147,23 @@ try {
   assert.deepEqual([...new Set(movies)], ['sedan.mp4'])
   console.log(root, 'all clips support seeking, Fleet opens the matching tour and restores focus')
   if (!process.env.SEEK_ONLY) {
+    // A full-width clip must still reach both edges once the cabin camera starts moving.
+    await page.setViewportSize({ width: 390, height: 697 })
+    for (const id of ['sedan', 'suv', 'van']) {
+      await page.goto(root + '/fleet?car=' + id, { waitUntil: 'domcontentloaded' })
+      await find('.stepInside').tap()
+      const clip = find('.hw[data-mode=visit][data-phase=moving][data-car=' + id + '] video')
+      await clip.waitFor()
+      await page.waitForFunction(() => document.querySelector('.hw video')?.currentTime >= 1.2)
+      const covered = await clip.evaluate((video) => {
+        const frame = video.parentElement.getBoundingClientRect()
+        const rect = video.getBoundingClientRect()
+        return rect.left <= frame.left + 0.5 && rect.right >= frame.right - 0.5
+      })
+      assert.ok(covered, id + ' cabin video should cover the full portrait width')
+      await find('.hw-skip').tap()
+      await find('.fleetCabin').waitFor()
+    }
     for (const [i, id] of ['sedan', 'suv', 'van'].entries()) {
       const [width, height] = [
         [1366, 768],

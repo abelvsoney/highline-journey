@@ -440,8 +440,11 @@ dialog.hw {
       top 2s ease;
   }
   .hw[data-mode='visit'][data-phase='moving'] video {
-    left: -14%;
     top: 48%;
+  }
+  /* Only the sedan has extra width for a horizontal camera move. */
+  .hw[data-mode='visit'][data-car='sedan'][data-phase='moving'] video {
+    left: -14%;
   }
   .hw:is([data-mode='welcome'], [data-mode='exit']):not([data-phase='arrived']) video {
     top: 47%;

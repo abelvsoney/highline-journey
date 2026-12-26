@@ -1,4 +1,11 @@
 import { createContext, useContext, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import {
+  useMembership,
+  repeatRide,
+  withPreferences,
+  type Profile,
+  type Journey,
+} from './membership'
 import { useLocation, useNavigate } from 'react-router-dom'
 import {
   blank,
@@ -35,6 +42,7 @@ function useDraft() {
   const r = 'price' in draft ? draft.ride : draft
   function acceptQuote(offer: QuoteOffer) {
     if (busy) return
+    saveQuoteDraft(null)
     if (offer !== quote || step === 6) identify(demoReference())
     previewCar(offer.car.id)
     set(offer)
@@ -42,7 +50,67 @@ function useDraft() {
     go(5)
     navigate('/reservation')
   }
-  const [profile, setProfile] = useState<{ name: string; car: string; home: string } | null>(null)
+  const membership = useMembership()
+  const { profile } = membership
+  const [quoteDraft, saveQuoteDraft] = useState<{
+    ride: Ride
+    multi: boolean
+    stage: 'form' | 'review' | QuoteOffer
+  } | null>(null)
+  function startRide(next: Ride, route: string) {
+    if (busy) return
+    set(next)
+    go(0)
+    fail(false)
+    identify('')
+    previewCar(chosen(next)?.id ?? 'sedan')
+    saveQuoteDraft(null)
+    navigate(route)
+  }
+  function rebook({ r, quote }: Journey) {
+    startRide(repeatRide(r), quote ? (quote.multi ? '/quote/multi-city' : '/quote') : '/#ride')
+  }
+  function signOut(remove = false) {
+    membership.signOut(remove)
+    set(blank())
+    saveQuoteDraft(null)
+    go(0)
+    fail(false)
+    identify('')
+    previewCar('sedan')
+  }
+  function enter(account: Parameters<typeof membership.save>[0]) {
+    membership.save(account)
+    if (quote || step > 3 || pathname.startsWith('/quote')) return
+    const next = withPreferences(r, account.profile)
+    if (step > 0) {
+      next.from = r.from
+      next.to = r.to
+      next.car = r.car
+    }
+    set(next)
+    if (chosen(next)) previewCar(chosen(next)!.id)
+  }
+  function updateProfile(next: Profile) {
+    membership.updateProfile(next)
+    if (!profile || quote || step >= 4) return
+    // Replace old defaults only. Preserve a route or passenger entered by hand.
+    const passengerMatches =
+      r.name === profile.name && r.email === profile.email && r.phone === profile.phone
+    const revised = { ...r, ...(passengerMatches && { name: next.name, phone: next.phone }) }
+    if (step === 0) {
+      if (r.from === profile.home && r.to === profile.destination) {
+        revised.from = next.home
+        revised.to = next.destination
+      }
+      if (r.car === profile.car) {
+        revised.car = next.car
+        if (!chosen(revised)) revised.car = ''
+        previewCar(chosen(revised)?.id ?? 'sedan')
+      }
+    }
+    set(revised)
+  }
   function plan(patch: Partial<Ride>) {
     if (busy) return
     const current = step === 6 ? blank() : r
@@ -68,6 +136,7 @@ function useDraft() {
   useLayoutEffect(() => {
     if (applied.current === key) return
     applied.current = key
+    if (!pathname.startsWith('/quote') && pathname !== '/account') saveQuoteDraft(null)
     if (pending.current === pathname + search) {
       pending.current = ''
       return
@@ -141,8 +210,15 @@ function useDraft() {
     fail,
     editBags,
     plan,
-    profile,
-    setProfile,
+    ...membership,
+    enter,
+    updateProfile,
+    signOut,
+    quoteDraft,
+    saveQuoteDraft,
+    rebook,
+    startRide,
+    freshRide: () => (profile ? withPreferences(blank(), profile) : blank()),
   }
 }
 const Draft = createContext<ReturnType<typeof useDraft> | null>(null)

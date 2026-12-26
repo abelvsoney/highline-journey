@@ -1,3 +1,5 @@
+import type { Journey } from '../../state/membership'
+import { chosen } from '../../domain'
 import type { Ref } from 'react'
 import { Link } from 'react-router-dom'
 import {
@@ -70,10 +72,17 @@ function PassRoute({ r, via }: { r: Ride; via?: string }) {
   )
 }
 
-type Props = { titleRef: Ref<HTMLHeadingElement>; embedded: boolean; reset: () => void }
+type Props = {
+  saved?: Journey
+  titleRef: Ref<HTMLHeadingElement>
+  embedded: boolean
+  reset: () => void
+}
 
-export default function JourneyPass({ titleRef, embedded, reset }: Props) {
-  const { r, car, reference, quote } = useRide()
+export default function JourneyPass({ titleRef, embedded, reset, saved }: Props) {
+  const current = useRide()
+  const { r, reference, quote } = saved ?? current
+  const car = quote?.car ?? chosen(r) ?? current.car
   const Heading = embedded ? 'h2' : 'h1'
   const name = firstName(r.name)
   const service = services.find((s) => s.id === r.service)
@@ -191,11 +200,15 @@ export default function JourneyPass({ titleRef, embedded, reset }: Props) {
         </button>
         <button onClick={reset} className="btn">
           <RotateCcw aria-hidden="true" />
-          Start over
+          {saved ? 'Book again' : 'Start over'}
         </button>
-        <Link to="/" className="btn">
+        <Link
+          to={current.profile ? '/account' : '/'}
+          className="btn"
+          onClick={saved ? () => window.scrollTo(0, 0) : undefined}
+        >
           <House aria-hidden="true" />
-          Home
+          {current.profile ? 'My Highline' : 'Home'}
         </Link>
       </div>
     </section>

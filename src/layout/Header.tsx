@@ -16,7 +16,7 @@ function savedNightMode() {
 
 export default function Header() {
   const [night, setNight] = useState(savedNightMode)
-  const { profile } = useRide()
+  const { profile, openAccess, step, busy } = useRide()
   useLayoutEffect(() => {
     document.documentElement.toggleAttribute('data-night', night)
   }, [night])
@@ -73,7 +73,26 @@ export default function Header() {
             </NavLink>
           ))}
           <div className="navTools">
-            <Link to="/account" aria-label="My Highline account" title="My Highline">
+            <Link
+              to="/account"
+              onClick={(e) => {
+                if (busy) {
+                  e.preventDefault()
+                  return
+                }
+                if (
+                  !profile &&
+                  (pathname.startsWith('/quote') ||
+                    pathname === '/reservation' ||
+                    (pathname === '/' && step > 0 && step < 6))
+                ) {
+                  e.preventDefault()
+                  openAccess('signin')
+                }
+              }}
+              aria-label="My Highline account"
+              title="My Highline"
+            >
               <UserRound size={19} />
               <span>{profile ? 'My account' : 'My Highline'}</span>
             </Link>

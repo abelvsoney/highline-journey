@@ -8,12 +8,12 @@ The design follows a passenger from the curb to the rear seat. A native scroll b
 
 ## Planning a ride
 
-Choose **View sample fares** on the homepage to start with one of four popular routes. **Routes** opens `/areas`, where you can reverse the trip and compare the same fare calculations as the planner. The homepage also covers the Highline experience, how to book, fictional rider reviews, common questions and help. The header offers a dark theme and a demo account. Both reset on refresh.
+Choose **View sample fares** on the homepage to start with one of four popular routes. **Routes** opens `/areas`, where you can reverse the trip and compare the same fare calculations as the planner. The homepage also covers the Highline experience, how to book, fictional rider reviews, common questions and help. The header offers a dark theme and My Highline. Only the theme persists across refreshes.
 
 - For an airport or cruise return, check **Include a return ride**. Entering an airport flight number unlocks an example delay preview. It leaves pickup times unchanged.
 - **Bag types & oversized items** splits the total into checked bags and carry-ons. Personal items are separate. Oversized luggage requires a quote. Under Extras, add stops, optionally name them, change their order or remove them.
 - **Custom quote** opens `/quote` with a copy of your draft. **Multi-city** opens `/quote/multi-city` with ordered stops. Both accept parties up to 99. Choose **Try an example trip**, enter a destination such as Tacoma, then select **Review request**, **Get demo quote** and **Accept quote & continue to payment**. The demo card leads to the same welcome scene and printable pass. You can still copy the request during review. Only acceptance replaces your current ride. Back from payment reopens the offer so you can edit and reprice it.
-- `/account` creates, edits, applies or deletes example preferences in memory. Guest booking is available throughout. See `/guides` for Seattle trip planning and `/policies` for the demo rules. The displayed phone number is fictional.
+- `/account` offers sign-in, registration, password recovery and a sample account with a previous journey. Profiles, password verifiers and passes stay in memory until refresh. Recovery codes appear on screen. This frontend simulation provides no identity verification or email delivery. Use fictional data and temporary passwords. Guest booking is available throughout. See `/guides` for Seattle trip planning and `/policies` for the demo rules. The displayed phone number is fictional.
 
 ## Run locally
 
@@ -126,6 +126,8 @@ npm.cmd run test:schedule
 npm.cmd run test:arrival
 npm.cmd run test:definition
 ```
+
+Run **npm run test:account** for in-place sign-in, independent profiles, pass history, rebooking, password recovery, mobile quote resumption and accessibility.
 
 The travel test checks responsive layouts on ten routes, scans dark mode for accessibility issues, and exercises booking, custom quote acceptance and repricing, multi-city payment, account preferences, flight previews, luggage and stop ordering. It writes screenshots and example return and quoted passes to `test-results/travel/`.
 

@@ -11,6 +11,7 @@ import Quote from './features/booking/Quote'
 import Fleet from './features/fleet/Fleet'
 import { Areas } from './features/routes/RouteFares'
 import { Services, ServiceDetail } from './pages/Services'
+import { AccessDialog } from './features/account/Access'
 import { Account } from './pages/Account'
 import { Guides } from './pages/Guides'
 import { Policies } from './pages/Policies'
@@ -71,6 +72,7 @@ export default function App() {
         </Routes>
       </main>
       <Footer />
+      <AccessDialog />
     </>
   )
 }

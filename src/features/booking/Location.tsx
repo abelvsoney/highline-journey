@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { MapPin, Plane, Anchor, CircleDot, Navigation } from 'lucide-react'
+import { useRide } from '../../state/RideStore'
 import { places, type Ride } from '../../domain'
 
 export default function Location({
@@ -17,7 +18,11 @@ export default function Location({
 }) {
   const [active, highlight] = useState(-1),
     [open, toggle] = useState(false)
-  const options = places.filter((v) => v.toLowerCase().includes(r[field].trim().toLowerCase()))
+  const { profile } = useRide()
+  const saved = profile ? [profile.home, profile.destination].filter(Boolean) : []
+  const options = [...new Set([...saved, ...places])].filter((v) =>
+    v.toLowerCase().includes(r[field].trim().toLowerCase()),
+  )
   const expanded = open && options.length > 0
   useEffect(() => {
     if (expanded && active >= 0)
@@ -33,7 +38,11 @@ export default function Location({
       <label>
         {label}
         <span className="placeInput">
-          {field === 'from' ? <CircleDot size={18} aria-hidden /> : <MapPin size={19} aria-hidden />}
+          {field === 'from' ? (
+            <CircleDot size={18} aria-hidden />
+          ) : (
+            <MapPin size={19} aria-hidden />
+          )}
           <input
             role="combobox"
             aria-expanded={expanded}
@@ -99,6 +108,7 @@ export default function Location({
               <Navigation size={17} aria-hidden />
             )}
             {v}
+            {saved.includes(v) ? ' · Saved' : ''}
           </div>
         ))}
       </div>

@@ -13,6 +13,7 @@
     "test:drive": "node tests/browser/drive.mjs",
     "test:comparison": "node tests/browser/comparison.mjs",
     "test:summary": "node tests/browser/summary.mjs",
+    "test:account": "node tests/browser/account.mjs",
     "test:travel": "node tests/browser/travel.mjs",
     "test:pass": "node tests/browser/pass.mjs",
     "test:final": "node tests/browser/final.mjs",

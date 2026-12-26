@@ -84,7 +84,6 @@
       .options button[aria-pressed='true'],
       .options button:hover,
       .placeIndex svg,
-      .profilePreview > svg,
       .navTools :is(a, button):hover,
       .how span,
       .rateChoice:hover,
@@ -146,7 +145,7 @@
   [data-night] .error {
     color: #ffb6b2;
   }
-  [data-night] :is(.pass.shell, .classComparison, .scheduleDialog, dialog:not(.hw)) {
+  [data-night] :is(.pass.shell, .classComparison, .scheduleDialog, dialog:not(.hw, .accessDialog)) {
     color: var(--navy);
     color-scheme: light;
     --paper: #f7f5f0;

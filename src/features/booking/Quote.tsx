@@ -1,5 +1,7 @@
 import { useState, useRef, useEffect } from 'react'
-import { Link } from 'react-router-dom'
+import { AccountPrompt } from '../account/Access'
+import { withPreferences, passenger } from '../../state/membership'
+import { Link, useLocation } from 'react-router-dom'
 import { ArrowRight, Copy, Check, Plus } from 'lucide-react'
 import {
   blank,
@@ -54,25 +56,35 @@ function quoteLines(r: Ride, multi: boolean) {
 }
 
 export default function Quote({ multi = false }: { multi?: boolean }) {
-  const { r: ride, step, profile, quote, acceptQuote } = useRide()
+  const { r: ride, step, profile, quote, acceptQuote, quoteDraft, saveQuoteDraft } = useRide()
+  const { state } = useLocation()
+  const resume = state?.resumeQuote && quoteDraft?.multi === multi ? quoteDraft : null
   const existing = step === 5 && quote?.multi === multi ? quote : undefined
   const expired = existing && quoteError(existing.ride, multi)
   const [r, set] = useState<Ride>(() => {
+    if (resume) return resume.ride
     if (existing) return existing.ride
     const current = step === 6 ? blank() : ride
     const stops = Math.max(multi ? 1 : 0, Math.min(10, Math.floor(+current.stops) || 0))
     return {
-      ...current,
+      ...(profile ? withPreferences(current, profile) : current),
       ...(multi ? { ...modeFields('One-way'), service: '' } : {}),
-      name: current.name || profile?.name || '',
       car: current.car || profile?.car || '',
       stops: String(stops),
       stopNames: Array.from({ length: stops }, (_, i) => current.stopNames[i] || ''),
     }
   })
   const [stage, show] = useState<'form' | 'review' | QuoteOffer>(
-    existing && !expired ? existing : 'form',
+    resume?.stage ?? (existing && !expired ? existing : 'form'),
   )
+  const [previous, setPrevious] = useState(profile)
+  if (previous !== profile) {
+    setPrevious(profile)
+    if (!previous && profile && stage === 'form') set(withPreferences(r, profile))
+  }
+  useEffect(() => {
+    saveQuoteDraft({ ride: r, multi, stage })
+  }, [r, multi, stage, saveQuoteDraft])
   const offer = typeof stage === 'object' ? stage : null
   const review = stage === 'review'
   const [error, warn] = useState(expired || '')
@@ -101,7 +113,9 @@ export default function Quote({ multi = false }: { multi?: boolean }) {
     if (question) {
       warn(question)
       if (stage !== 'form') edit()
-      requestAnimationFrame(() => document.querySelector<HTMLElement>('.quoteLayout .error')?.focus())
+      requestAnimationFrame(() =>
+        document.querySelector<HTMLElement>('.quoteLayout .error')?.focus(),
+      )
       return
     }
     if (offer) acceptQuote(offer)
@@ -158,7 +172,13 @@ export default function Quote({ multi = false }: { multi?: boolean }) {
   }
   function schedule(k: 'date' | 'time' | 'backDate' | 'backTime', label: string) {
     return (
-      <ScheduleField field={k} label={label} r={r} error={undefined} save={(v) => change({ [k]: v })} />
+      <ScheduleField
+        field={k}
+        label={label}
+        r={r}
+        error={undefined}
+        save={(v) => change({ [k]: v })}
+      />
     )
   }
   return (
@@ -214,16 +234,14 @@ export default function Quote({ multi = false }: { multi?: boolean }) {
             </div>
             <Receipt r={r} quote={offer} />
             <div className="offerNotes">
-              {offer.flat && (
-                <p>A flat rate applies to each vehicle, each way.</p>
-              )}
+              {offer.flat && <p>A flat rate applies to each vehicle, each way.</p>}
               {(offer.vehicles > 1 || (r.car && r.car !== offer.car.id)) && (
                 <p>We selected {offer.vehicleLabel} for your group and luggage.</p>
               )}
               {r.oversized && (
                 <p>
-                  {r.oversized} × {r.oversizeCount} · Allow two bag spaces per item.
-                  Please confirm the dimensions before travel.
+                  {r.oversized} × {r.oversizeCount} · Allow two bag spaces per item. Please confirm
+                  the dimensions before travel.
                 </p>
               )}
             </div>
@@ -295,6 +313,7 @@ export default function Quote({ multi = false }: { multi?: boolean }) {
               onClick={() =>
                 change({
                   ...sample(multi ? { ...r, service: '' } : r),
+                  ...(profile && passenger(profile)),
                   ...(multi ? { stops: '1', stopNames: ['Bellevue'] } : {}),
                 })
               }
@@ -321,7 +340,9 @@ export default function Quote({ multi = false }: { multi?: boolean }) {
             <button
               className="minor addStop"
               type="button"
-              onClick={() => change({ stops: String(+r.stops + 1), stopNames: [...r.stopNames, ''] })}
+              onClick={() =>
+                change({ stops: String(+r.stops + 1), stopNames: [...r.stopNames, ''] })
+              }
             >
               <Plus size={15} /> {multi ? 'Add city' : 'Add stop'}
             </button>
@@ -344,7 +365,9 @@ export default function Quote({ multi = false }: { multi?: boolean }) {
               <input
                 type="checkbox"
                 checked={r.withReturn}
-                onChange={(e) => change({ withReturn: e.target.checked, backDate: '', backTime: '' })}
+                onChange={(e) =>
+                  change({ withReturn: e.target.checked, backDate: '', backTime: '' })
+                }
               />
               Include a return ride
             </label>
@@ -384,6 +407,7 @@ export default function Quote({ multi = false }: { multi?: boolean }) {
             Meet &amp; greet
           </label>
           <h2>Passenger</h2>
+          <AccountPrompt contact r={r} change={change} />
           {field('name', 'Full name')}
           <div className="fields">
             {field('email', 'Email')}

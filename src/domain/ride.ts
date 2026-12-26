@@ -74,7 +74,11 @@ export const modeFields = (mode: Mode) => ({
   backDate: '',
   backTime: '',
 })
-export const samplePassenger = { name: 'Alex Morgan', email: 'alex@example.com', phone: '206-555-0142' }
+export const samplePassenger = {
+  name: 'Alex Morgan',
+  email: 'alex@example.com',
+  phone: '206-555-0142',
+}
 export function sample(r: Ride): Ride {
   const service = services.find((s) => s.id === r.service)
   return {
@@ -94,7 +98,9 @@ export function sample(r: Ride): Ride {
     stops: '0',
     stopNames: [],
     ...modeFields(r.mode),
-    ...(roundTrip(r) ? { backDate: localDate(4), backTime: '16:00', withReturn: r.withReturn } : {}),
+    ...(roundTrip(r)
+      ? { backDate: localDate(4), backTime: '16:00', withReturn: r.withReturn }
+      : {}),
     ...(r.mode === 'Airport'
       ? { flight: 'AS 123' }
       : r.mode === 'Cruise'
@@ -105,6 +111,8 @@ export function sample(r: Ride): Ride {
 export const fits = (r: Ride, c: Car) => Number(r.people) <= c.people && Number(r.bags) <= c.bags
 export const chosen = (r: Ride) => cars.find((c) => c.id === r.car && fits(r, c))
 export const validEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim())
+export const validPhone = (v: string) =>
+  /^\+?[\d ().-]+$/.test(v.trim()) && /^\d{7,15}$/.test(v.replace(/\D/g, ''))
 export const count = (n: string, min: number, max: number) =>
   /^(0|[1-9]\d*)$/.test(n) && +n >= min && +n <= max
 export function errors(r: Ride, step: number, now = Date.now()) {
@@ -118,7 +126,8 @@ export function errors(r: Ride, step: number, now = Date.now()) {
     if (!r.date) e.date = 'Choose a pickup date.'
     else if (!r.time) e.time = 'Choose a pickup time.'
     else if (!Number.isFinite(t))
-      e.date = 'Choose a valid Pacific date and time. Avoid skipped or repeated daylight saving hours.'
+      e.date =
+        'Choose a valid Pacific date and time. Avoid skipped or repeated daylight saving hours.'
     else if (t <= now) e.date = 'Choose a future pickup in Pacific Time.'
     if (roundTrip(r)) {
       if (!r.backDate) e.backDate = 'Choose a return date.'
@@ -144,8 +153,7 @@ export function errors(r: Ride, step: number, now = Date.now()) {
   if (step === 3) {
     if (r.name.trim().length < 2) e.name = 'Enter your name.'
     if (!validEmail(r.email)) e.email = 'Enter a valid email address.'
-    if (!/^\+?[\d ().-]+$/.test(r.phone.trim()) || !/^\d{7,15}$/.test(r.phone.replace(/\D/g, '')))
-      e.phone = 'Enter a phone number with 7–15 digits.'
+    if (!validPhone(r.phone)) e.phone = 'Enter a phone number with 7–15 digits.'
   }
   return e
 }
@@ -154,7 +162,10 @@ export function luggageDetails(r: Ride) {
     +r.carry ? quantity(r.carry, 'carry-on') + ' included' : '',
     +r.personal ? quantity(r.personal, 'personal item') : '',
     r.oversized
-      ? r.oversized + ' × ' + r.oversizeCount + (r.dimensions.trim() ? ' · ' + r.dimensions.trim() : '')
+      ? r.oversized +
+        ' × ' +
+        r.oversizeCount +
+        (r.dimensions.trim() ? ' · ' + r.dimensions.trim() : '')
       : '',
   ]
     .filter(Boolean)
@@ -166,7 +177,8 @@ export function quantity(value: string, noun: string) {
 
 export function demoReference() {
   return (
-    'HL-' + crypto.getRandomValues(new Uint32Array(1))[0].toString(16).padStart(8, '0').toUpperCase()
+    'HL-' +
+    crypto.getRandomValues(new Uint32Array(1))[0].toString(16).padStart(8, '0').toUpperCase()
   )
 }
 

@@ -1,3 +1,5 @@
+import { AccountPrompt } from '../account/Access'
+import { passenger } from '../../state/membership'
 import Location from './Location'
 import { Baggage, StopFields, FlightInfo } from './TripTools'
 import { flushSync } from 'react-dom'
@@ -12,7 +14,6 @@ import {
   luggageDetails,
   roundTrip,
   mileage,
-  blank,
   instant,
   types,
   sample,
@@ -71,7 +72,12 @@ function Review({ r, edit }: { r: Ride; edit: (i: number) => void }) {
     <div className="review" key={i}>
       <div className="row">
         <b>{steps[i]}</b>
-        <button type="button" className="minor" aria-label={'Edit ' + steps[i]} onClick={() => edit(i)}>
+        <button
+          type="button"
+          className="minor"
+          aria-label={'Edit ' + steps[i]}
+          onClick={() => edit(i)}
+        >
           Edit
         </button>
       </div>
@@ -95,6 +101,9 @@ export default function Booking({ embedded = false }: { embedded?: boolean }) {
     fail,
     previewCar,
     syncSelection,
+    profile,
+    remember,
+    freshRide,
     quote,
   } = useRide()
   const navigate = useNavigate()
@@ -204,6 +213,7 @@ export default function Booking({ embedded = false }: { embedded?: boolean }) {
         // Commit the complete, printable pass before enhancing this single success event.
         flushSync(() => {
           wait(false)
+          remember({ reference, r, quote })
           go(6)
         })
         locked.current = false
@@ -239,7 +249,7 @@ export default function Booking({ embedded = false }: { embedded?: boolean }) {
     locked.current = false
     const previous = c?.id
     flushSync(() => {
-      set(blank())
+      set(freshRide())
       previewCar(previous ?? 'sedan')
       identify('')
       jump(0)
@@ -328,7 +338,11 @@ export default function Booking({ embedded = false }: { embedded?: boolean }) {
       <ol aria-label={'Reservation progress, step ' + (current + 1) + ' of ' + progress.length}>
         {progress.map((s, i) => (
           <li key={s} aria-current={i === current ? 'step' : undefined}>
-            <button type="button" disabled={i >= current || busy} onClick={() => jump(quote ? 4 : i)}>
+            <button
+              type="button"
+              disabled={i >= current || busy}
+              onClick={() => jump(quote ? 4 : i)}
+            >
               <b>{i < current ? <Check size={14} /> : i + 1}</b>
               <span>{s}</span>
             </button>
@@ -345,11 +359,14 @@ export default function Booking({ embedded = false }: { embedded?: boolean }) {
             submit()
           }}
         >
+          {(step === 0 || step === 3 || step === 5) && (
+            <AccountPrompt r={r} contact={step === 3} change={change} />
+          )}
           {step === 0 && (
             <>
               <div className="row">
                 <strong>Journey type</strong>
-                {fill('Try an example trip', sample(r))}
+                {fill('Try an example trip', { ...sample(r), ...(profile && passenger(profile)) })}
               </div>
               <div className="modes">
                 {types.map((mode) => (
@@ -445,8 +462,8 @@ export default function Booking({ embedded = false }: { embedded?: boolean }) {
           {step === 1 && (
             <>
               <p className="note">
-                Sample fares are per vehicle. Transfers include 15 miles each way. Hourly fares depend on
-                the time reserved.
+                Sample fares are per vehicle. Transfers include 15 miles each way. Hourly fares
+                depend on the time reserved.
               </p>
               {cars.map((v) => {
                 const price = fare(r, v),
@@ -469,7 +486,11 @@ export default function Booking({ embedded = false }: { embedded?: boolean }) {
                       <br />
                       {v.people} passengers · {v.bags} bags
                       <br />
-                      {!ok ? 'Exceeds capacity' : price ? usd(price.total) : 'Custom quote required'}
+                      {!ok
+                        ? 'Exceeds capacity'
+                        : price
+                          ? usd(price.total)
+                          : 'Custom quote required'}
                     </span>
                     {v === c && <Check size={18} />}
                   </button>
@@ -484,7 +505,9 @@ export default function Booking({ embedded = false }: { embedded?: boolean }) {
           )}
           {step === 2 && (
             <>
-              <p className="note">Request a meet and greet, add a child seat or plan an extra stop.</p>
+              <p className="note">
+                Request a meet and greet, add a child seat or plan an extra stop.
+              </p>
               <label className="meet">
                 <input
                   type="checkbox"
@@ -513,9 +536,7 @@ export default function Booking({ embedded = false }: { embedded?: boolean }) {
                 <strong>Primary passenger</strong>
                 {fill('Use sample passenger', samplePassenger)}
               </div>
-              <p className="note">
-                Your information stays in this browser.
-              </p>
+              <p className="note">Your information stays in this browser.</p>
               {field('name', 'Full name')}
               {field('email', 'Email', 'email')}
               {field('phone', 'Phone', 'tel')}
@@ -539,7 +560,10 @@ export default function Booking({ embedded = false }: { embedded?: boolean }) {
                 <div className="card" aria-hidden="true">
                   <svg className="cardLines" viewBox="0 0 400 240" fill="none">
                     {Array.from({ length: 22 }, (_, i) => (
-                      <path key={i} d={`M80 260 Q${240 + i * 6} ${180 - i * 5} 425 ${12 + i * 7}`} />
+                      <path
+                        key={i}
+                        d={`M80 260 Q${240 + i * 6} ${180 - i * 5} 425 ${12 + i * 7}`}
+                      />
                     ))}
                   </svg>
                   <div className="row">
@@ -567,7 +591,12 @@ export default function Booking({ embedded = false }: { embedded?: boolean }) {
           )}
           <div className="formActions">
             {step > 0 && (
-              <button type="button" className="minor" disabled={busy} onClick={() => jump(step - 1)}>
+              <button
+                type="button"
+                className="minor"
+                disabled={busy}
+                onClick={() => jump(step - 1)}
+              >
                 Back
               </button>
             )}

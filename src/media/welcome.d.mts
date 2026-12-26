@@ -25,3 +25,4 @@ export function firstName(value: string): string
 export function welcome(trip: Confirmation, options: Options): Playback
 export function leaveCabin(vehicle: Vehicle, options: Options): Playback
 export function stepInside(vehicle: Vehicle, options: Options): Playback
+export function playBuffered(video: HTMLVideoElement, minimumMs: number, ahead: number, failed: () => void): () => void

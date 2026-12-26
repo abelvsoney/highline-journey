@@ -115,6 +115,7 @@ export function createPreview(img, base, black, compartment) {
     interrupt = undefined
     fade?.cancel()
     delete stage.dataset.motion
+    delete stage.dataset.buffering
   }
   function clear() {
     stop()
@@ -164,6 +165,7 @@ export function createPreview(img, base, black, compartment) {
         run(next, start, next.pose, next.zone === 'door' ? 'stepping-in' : 'opening')
       }
     }
+    if (animate && next.inline) stage.dataset.buffering = ''
     const landing = load(next.src)
     const sources = new Set(steps.map((step) => step.pose.src))
     // Request each strip once, even on a page where HTTP caching is disabled.
@@ -175,6 +177,7 @@ export function createPreview(img, base, black, compartment) {
       const ok = await load(backup.src)
       if (!valid()) return
       if (ok) {
+        delete stage.dataset.buffering
         draw(backup)
         target = backup
       } else clear()
@@ -192,6 +195,7 @@ export function createPreview(img, base, black, compartment) {
       clearTimeout(timeout)
       if (!valid()) return
       interrupt = undefined
+      delete stage.dataset.buffering
       if (decoded?.every(Boolean) && !still() && !document.hidden) {
         await new Promise((resolve) => {
           interrupt = resolve
@@ -215,6 +219,7 @@ export function createPreview(img, base, black, compartment) {
         interrupt = undefined
       }
     }
+    delete stage.dataset.buffering
     if (current !== next) draw(next, animate && !steps.length && sameZone)
     // Once the count settles, prepare the matching return if the field still has focus.
     if (animate && next.inline && next.zone !== 'front' && !steps.length) {

@@ -237,3 +237,21 @@
   background: center/contain no-repeat;
   pointer-events: none;
 }
+
+/* A local progress cue only appears when a media request is perceptibly slow. */
+@media (prefers-reduced-motion: no-preference) {
+  :is(.hw-look, .fleetDrive, .hw-film)[data-buffering]::after {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    inset: auto 0 0;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, #f6cc66, transparent);
+    pointer-events: none;
+    animation: buffer-glint 1.35s ease-in-out 0.42s infinite both;
+  }
+  @keyframes buffer-glint {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(100%); }
+  }
+}

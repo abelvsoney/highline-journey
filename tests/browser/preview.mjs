@@ -127,6 +127,21 @@ try {
       await show(id + '-child')
       await page.waitForTimeout(275)
       await shot(id + '-child')
+      // Check the rendered strip too. A complete orbit previously took the
+      // van camera inside the body, even though its pose numbers were correct.
+      const luminance = await page.evaluate(async (src) => {
+        const frame = new Image()
+        frame.src = src
+        await frame.decode()
+        const ctx = document.createElement('canvas').getContext('2d')
+        ctx.drawImage(frame, 0, 0, 192, 54)
+        return Array.from({ length: 18 }, (_, i) => {
+          const pixels = ctx.getImageData((i % 6) * 32, Math.floor(i / 6) * 18, 32, 18).data
+          return pixels.reduce((sum, v, k) => sum + (k % 4 === 3 ? 0 : v), 0) / (32 * 18 * 3)
+        })
+      }, root + '/highline/welcome/preview/' + id + '/door.webp')
+      assert.ok(Math.min(...luminance) > 4, 'Every door pose must be visible')
+      await trace()
       await el('#stops').focus()
       await motion('stepping-out')
       await page.waitForTimeout(255)
@@ -134,6 +149,11 @@ try {
       await page.waitForTimeout(270)
       await shot(id + '-door')
       await parked(id)
+      // The final parked image can be assigned again when the move settles.
+      const reversal = await page.evaluate(() =>
+        window.poses.map((row) => row[2]).filter((n, i, a) => !i || n !== a[i - 1]),
+      )
+      assert.deepEqual(reversal, Array.from({ length: 31 }, (_, i) => 30 - i))
       await shot(id + '-parked')
       await el('#seats').focus()
       await motion('stepping-in')

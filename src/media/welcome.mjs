@@ -32,6 +32,44 @@ export function still() {
     new URLSearchParams(location.search).has('stills')
   )
 }
+// Let the browser build a short buffer before revealing a moving vehicle.
+// A deadline also covers mobile browsers that fetch only after play().
+export function playBuffered(video, minimumMs, ahead, failed) {
+  const frame = video.parentElement
+  const events = new AbortController()
+  const { signal } = events
+  const started = performance.now()
+  let timer
+  function pending() {
+    if (!video.ended) frame.dataset.buffering = ''
+  }
+  function ready() {
+    delete frame.dataset.buffering
+  }
+  video.addEventListener('waiting', pending, { signal })
+  video.addEventListener('playing', ready, { signal })
+  pending()
+  const start = () => {
+    const elapsed = performance.now() - started
+    const data = video.buffered
+    const seconds = data.length ? data.end(0) - video.currentTime : 0
+    if (elapsed < minimumMs || (seconds < ahead && elapsed < minimumMs + 1600)) {
+      timer = setTimeout(start, 60)
+      return
+    }
+    try {
+      video.play().catch(() => { if (!signal.aborted) failed() })
+    } catch {
+      failed()
+    }
+  }
+  start()
+  return () => {
+    clearTimeout(timer)
+    events.abort()
+    ready()
+  }
+}
 const done = () => {}
 function result(reason) {
   return { close: done, destroy: done, finished: Promise.resolve(reason) }
@@ -107,6 +145,7 @@ function present(
     panel = el('.hw-welcome')
   const skip = el('.hw-skip'),
     pass = el('.hw-pass')
+  el('.hw-home').href = import.meta.env?.BASE_URL || '/'
   el('img').src = base.replace(/\/$/, '') + '/gold.png'
   skip.textContent = confirmed ? 'Skip to pass  →' : reverse ? 'Skip to start  →' : 'Skip to cabin  →'
   el('.hw-foot').textContent = confirmed ? 'Demo only · No charge or reservation' : info.label
@@ -145,7 +184,7 @@ function present(
     watch,
     frame,
     arrived = false,
-    delay,
+    stopBuffer = done,
     started = false
   const finished = new Promise((r) => {
     resolve = r
@@ -157,7 +196,7 @@ function present(
     ac.abort()
     clearTimeout(watch)
     cancelAnimationFrame(frame)
-    clearTimeout(delay)
+    stopBuffer()
     movie.pause()
     movie.removeAttribute('src')
     movie.load()
@@ -175,7 +214,7 @@ function present(
     if (ended || arrived) return
     arrived = true
     clearTimeout(watch)
-    clearTimeout(delay)
+    stopBuffer()
     cancelAnimationFrame(frame)
     movie.pause()
     if (usePoster) {
@@ -264,7 +303,7 @@ function present(
     arrive(true)
     return controls
   }
-  watch = setTimeout(() => unavailable('unavailable'), 3100)
+  watch = setTimeout(() => unavailable('unavailable'), 6000)
   async function start() {
     const url = path + (reverse ? '-exit' : '') + '.mp4'
     if (mode === 'visit' && from > 0) {
@@ -284,16 +323,7 @@ function present(
     if (ended) return
     movie.preload = 'auto'
     movie.src = url
-    delay = setTimeout(
-      () => {
-        try {
-          movie.play().catch(() => unavailable('unavailable'))
-        } catch {
-          unavailable('unavailable')
-        }
-      },
-      confirmed ? 1050 : 220,
-    )
+    stopBuffer = playBuffered(movie, confirmed ? 1050 : 220, 2, () => unavailable('unavailable'))
   }
   start().catch(() => unavailable('unavailable'))
   return controls

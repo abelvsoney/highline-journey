@@ -36,8 +36,8 @@ export default function Header() {
         }}
       >
         <Link to="/" className="brand" aria-label="Highline home">
-          <img src="/highline.png" alt="Highline Luxury Car Service" />
-          <img src="/emblem.png" alt="" />
+          <img src={import.meta.env.BASE_URL + 'highline.png'} alt="Highline Luxury Car Service" />
+          <img src={import.meta.env.BASE_URL + 'emblem.png'} alt="" />
         </Link>
         <button
           id="menu"

@@ -37,7 +37,7 @@ try {
     await p.waitForFunction(() => !document.querySelector('[data-ignition]'))
     const elapsed = (await p.evaluate(() => performance.now())) - started
     assert.ok(elapsed > 2350 && elapsed < 3500, 'Reveal should have time to draw, then finish promptly')
-    assert.ok([2, 3].includes(await warm()))
+    assert.ok((await warm()) >= 6, 'Prepare scroll frames during the intro')
     assert.equal(await find('.hl-lamps').evaluate((e) => getComputedStyle(e).opacity), '1')
     await open()
     await progress(10)
@@ -48,8 +48,7 @@ try {
     assert.equal(await state(), null)
   }
   // Deliberately hold the target. The earlier pose should still appear during a continuous scroll.
-  await open()
-  await p.waitForFunction(() => !document.querySelector('[data-ignition]'))
+  await open('?cold#main') // Force a fresh document and skip intro prefetch to exercise an uncached scroll.
   let releaseFirst, releaseRest
   const firstPose = new Promise((resolve) => {
     releaseFirst = resolve

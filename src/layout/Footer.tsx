@@ -10,11 +10,11 @@ export default function Footer() {
         <div className="footerLinks">
           <div>
             <Link to="/">
-              <img width="164" src="/stacked.png" alt="Highline Luxury Car Service" />
+              <img width="164" src={import.meta.env.BASE_URL + 'stacked.png'} alt="Highline Luxury Car Service" />
               <img
                 width="84"
                 className="nightMark"
-                src="/emblem.png"
+                src={import.meta.env.BASE_URL + 'emblem.png'}
                 alt="Highline Luxury Car Service"
               />
             </Link>
@@ -60,7 +60,7 @@ export default function Footer() {
           <a href="https://www.blendkit.com/asset-gallery-detail/2dc0cd16-b966-4550-bbc5-d0a20e468941/">
             AmJViZ
           </a>
-          . <a href="/notices.txt">Licenses</a>
+          . <a href={import.meta.env.BASE_URL + 'notices.txt'}>Licenses</a>
         </div>
       </div>
     </footer>

@@ -82,7 +82,7 @@ export default function JourneyPass({ titleRef, embedded, reset }: Props) {
       <div className="row passHero">
         <div className="passHeading">
           <div className="passBrand">
-            <img src="/emblem.png" alt="Highline" />
+            <img src={import.meta.env.BASE_URL + 'emblem.png'} alt="Highline" />
             <span>
               {quote?.multi ? 'Multi-city' : r.mode}
               {r.withReturn ? ' · Round trip' : ''}

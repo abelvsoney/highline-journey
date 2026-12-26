@@ -15,7 +15,10 @@ let introduced = false
 
 // Adapted from Black Journey. Keep the displayed pose moving toward the current scroll target.
 export function mountApproach({ section, stage, layer, base, onScene }: Host) {
-  const device = navigator as Navigator & { connection?: { saveData?: boolean }; deviceMemory?: number }
+  const device = navigator as Navigator & {
+    connection?: { saveData?: boolean; effectiveType?: string }
+    deviceMemory?: number
+  }
   const preference = matchMedia('(prefers-reduced-motion: reduce)')
   const stills = device.connection?.saveData || new URLSearchParams(location.search).has('stills')
   const small = (device.deviceMemory ?? 8) <= 4
@@ -26,6 +29,39 @@ export function mountApproach({ section, stage, layer, base, onScene }: Host) {
   const cache = new Map<string, HTMLImageElement>(),
     active = new Map<string, HTMLImageElement>(),
     failed = new Set<string>()
+  // Download compressed WebPs while the signature draws. Only decode the
+  // small window around the scroll position, even on a fast connection.
+  const warming = new Map<string, HTMLImageElement>()
+  const pending = new Set<HTMLImageElement>()
+  const constrained = /2g|3g/.test(device.connection?.effectiveType ?? '')
+  let nextWarm = 1
+  function warm() {
+    if (!alive || !visible || document.hidden || preference.matches || stills || fallback) return
+    const through = constrained ? Math.min(44, wanted + 6) : 44
+    while (nextWarm <= through && pending.size < (constrained ? 1 : 5)) {
+      const url = frameURL(base, nextWarm++)
+      if (active.has(url) || cache.has(url) || failed.has(url)) continue
+      const img = new Image()
+      img.fetchPriority = 'low'
+      img.decoding = 'async'
+      img.onload = img.onerror = () => {
+        pending.delete(img)
+        if (!img.naturalWidth) warming.delete(url)
+        warm()
+      }
+      warming.set(url, img)
+      pending.add(img)
+      img.src = url
+    }
+  }
+  function cancelWarm() {
+    for (const img of pending) {
+      img.onload = img.onerror = null
+      if (!active.has(img.getAttribute('src')!)) img.removeAttribute('src')
+    }
+    pending.clear()
+    warming.clear()
+  }
   let queue: string[] = [],
     node: HTMLImageElement | undefined
   let alive = true,
@@ -65,10 +101,11 @@ export function mountApproach({ section, stage, layer, base, onScene }: Host) {
         bend = window.setTimeout(() => layer.querySelector('animate')?.beginElement?.(), 595)
         clearTimeout(finish)
         finish = window.setTimeout(skipIntro, 2670)
-        // Give the visitor a short head start without downloading the film.
+        // Keep the initial poses decoded and give later frames lower priority.
         if (!wanted && visible && !stills && !preference.matches) {
           queue = (small ? [1, 2] : [1, 2, 3]).map((i) => frameURL(base, i))
           pump()
+          warm()
         }
       },
       Math.max(0, 360 - (performance.now() - started)),
@@ -123,7 +160,8 @@ export function mountApproach({ section, stage, layer, base, onScene }: Host) {
     while (alive && visible && !document.hidden && active.size < (small ? 2 : 3) && queue.length) {
       const url = queue.shift()!
       if (cache.has(url) || active.has(url) || failed.has(url)) continue
-      const image = new Image()
+      const image = warming.get(url) ?? new Image()
+      warming.delete(url)
       active.set(url, image)
       image.className = 'hl-frame'
       const pose = url.match(/\/sequence\/(\d+)\.webp$/)
@@ -132,7 +170,7 @@ export function mountApproach({ section, stage, layer, base, onScene }: Host) {
       image.setAttribute('aria-hidden', 'true')
       image.decoding = 'async'
       image.fetchPriority = url === dest ? 'high' : 'low'
-      image.src = url
+      if (!image.hasAttribute('src')) image.src = url
       image
         .decode()
         .then(() => {
@@ -175,8 +213,8 @@ export function mountApproach({ section, stage, layer, base, onScene }: Host) {
       return
     }
     if (!wanted) dest = base + '/sequence/0000.webp'
-    const pending = active.get(dest)
-    if (pending) pending.fetchPriority = 'high'
+    const requested = active.get(dest) ?? warming.get(dest)
+    if (requested) requested.fetchPriority = 'high'
     paint(dest)
     queue = [dest]
     if (wanted > 0) {
@@ -186,11 +224,13 @@ export function mountApproach({ section, stage, layer, base, onScene }: Host) {
       }
     }
     pump()
+    if (wanted && nextWarm > 1) warm()
   }
   function tick() {
     raf = 0
     if (!alive) return
     const still = !!(preference.matches || stills || fallback)
+    if (still && warming.size) cancelWarm()
     if (stage.dataset.ignition && (still || window.scrollY || document.hidden || location.hash))
       skipIntro()
     section.dataset.still = String(still)
@@ -241,6 +281,7 @@ export function mountApproach({ section, stage, layer, base, onScene }: Host) {
           ([row]) => {
             visible = row.isIntersecting
             if (!visible) {
+              cancelWarm()
               cache.clear()
               queue = []
             }
@@ -286,6 +327,7 @@ export function mountApproach({ section, stage, layer, base, onScene }: Host) {
       section.removeEventListener('pointerdown', skipIntro)
       poster.removeEventListener('error', failedPoster)
       queue = []
+      cancelWarm()
       active.forEach((image) => image.removeAttribute('src'))
       active.clear()
       cache.clear()

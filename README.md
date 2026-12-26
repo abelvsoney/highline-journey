@@ -1,5 +1,7 @@
 # Highline • The Journey
 
+[Open the live demo](https://abelvsoney.github.io/highline-journey/)
+
 A Seattle chauffeur service concept built with React, TypeScript and Vite. The public site, pricing, simulation, fonts, images and scroll-driven cinematic sequence are self-contained. No API keys, account or second project are required.
 
 The design follows a passenger from the curb to the rear seat. A native scroll brings the camera up to the closed door. The final approach and the door opening follow a successful simulation, with the selected car, route and passenger. The optional cabin tour is on the Fleet page.
@@ -87,11 +89,11 @@ Serve the silent H.264 clips locally as video/mp4 with byte ranges. A request fo
 
 ## Visual assets
 
-On a fresh visit to the top of Home, the Highline emblem narrows into a gold line, draws the sedan and fades into the illuminated car. The drawing uses inline SVG and the existing emblem. Once the poster is ready, the site starts decoding the first three approach frames at low priority in the background, or two on devices reporting 4 GB or less. The reveal takes about 3 seconds with a cached poster. The finished outline holds briefly before the headlights and full image appear. Scrolling or interacting with the scene skips it immediately. Booking stays available throughout. Direct hash links, reduced motion, Save-Data and ?stills bypass the intro and its prefetch. The Fleet tour and confirmation each request only the selected class. The luggage images load when viewing luggage or editing the Bags field. Unused door stills, source scenes and test recordings stay out of the web build. See [the asset register](ASSETS.md) for the model sources, edits and attribution.
+On a fresh visit to the top of Home, the Highline emblem narrows into a gold line, draws the sedan and fades into the illuminated car. The drawing uses inline SVG and the existing emblem. Once the poster is ready, the site starts decoding the first three approach frames at low priority in the background, or two on devices reporting 4 GB or less. It also downloads the remaining compressed approach frames in the background on standard connections, around 6 MB in total. On connections reporting 2G or 3G it only looks a few frames ahead. The reveal takes about 3 seconds with a cached poster. The finished outline holds briefly before the headlights and full image appear. Scrolling or interacting with the scene skips it immediately. Booking stays available throughout. Direct hash links, reduced motion, Save-Data and ?stills bypass the intro and its prefetch. The Fleet tour and confirmation each request only the selected class. The luggage images load when viewing luggage or editing the Bags field. Unused door stills, source scenes and test recordings stay out of the web build. See [the asset register](ASSETS.md) for the model sources, edits and attribution.
 
 ## Limitations
 
-The cars and environments are 3D illustrations. Each full-screen animation has a native 1080p source. Very large or high-density screens can still exceed its pixel count. On slow networks, the optional films may buffer. Skip remains available. The 960 × 540 example child restraint illustrates the selected class and the indicators show the quantity. The simplified van represents a vehicle category. The demo capacities, fare rules and Seattle routes are examples. This exercise has no dispatch, live inventory, address lookup or payment processor. Desktop Chrome viewport tests do not cover physical devices or other browser engines.
+The cars and environments are 3D illustrations. Each full-screen animation has a native 1080p source. Very large or high-density screens can still exceed its pixel count. The films buffer briefly before moving. A thin gold line appears on slow loads. Skip remains available. The 960 × 540 example child restraint illustrates the selected class and the indicators show the quantity. The simplified van represents a vehicle category. The demo capacities, fare rules and Seattle routes are examples. This exercise has no dispatch, live inventory, address lookup or payment processor. Desktop Chrome viewport tests do not cover physical devices or other browser engines.
 
 ## Verify
 
@@ -130,6 +132,10 @@ The drive test compares the skyline across vehicle classes and covers six direct
 The comparison test checks the opening and closing motion, layout at six screen sizes, keyboard access, reduced motion, fares and class selection. Screenshots are in `test-results/comparison/`.
 
 The summary test checks seven viewport widths, long addresses, keyboard fare disclosure and a round trip with all extras. Screenshots are in `test-results/summary/`. The preview test exercises vehicle swaps, loaded boot and door reversals, rapid edits, reduced motion and missing images. The schedule test covers the calendar and clock, Pacific round trips, keyboard focus, date limits, cancellation, responsive layouts and automated accessibility checks for the open dialogs. The arrival test checks the silhouette, the opening download budget, interrupted scrolling, delayed frames and booking access while loading. The definition test records actual browser image and video dimensions during the approach, door opening and cabin handoff. The Playwright scripts default to Chrome on http://127.0.0.1:4173. Set CHANNEL or BASE_URL to override. Screenshots and PDFs are saved by suite under `test-results/`. The accessibility script runs automated WCAG A/AA checks on representative initial states. The optional local npm script `test:rig` requires two legacy study files kept outside the source archive. This regression only checks the archived V4 camera study, independently of the current prerenders. In the full local workspace it reads `../archive/sovereign/assets/sovereign.glb` and compares the sampled camera motion with `sovereign.json` in the same directory. It checks 121 forward and reverse samples and nearest triangle distances. The web app, production build, unit tests and browser tests run independently of the archive.
+
+## GitHub Pages
+
+Run `npm run build:pages` for the project URL. Publish the contents of `pages/highline-journey/`, including `.nojekyll`, at the root of the `gh-pages` branch. The generated route folders support direct links and refreshes. Update the route list in `scripts/pages.mjs` when adding new public pages. Publishing is separate from pushing source changes to `main`.
 
 ## Static hosting
 

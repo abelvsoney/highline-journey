@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Car } from '../../domain'
-import { still } from '../../media/welcome.mjs'
+import { playBuffered, still } from '../../media/welcome.mjs'
 import { base, fleetURL, media } from '../../media/assets'
 
 const drive = base + '/drive/'
@@ -53,12 +53,14 @@ export default function FleetDrive({ car, previous }: { car: Car; previous?: Car
     video.addEventListener('error', settle)
     motion.addEventListener('change', stopIfNeeded)
     document.addEventListener('visibilitychange', stopIfNeeded)
-    timer = window.setTimeout(settle, 1400)
+    timer = window.setTimeout(settle, 4800)
+    video.preload = 'auto'
     video.src = drive + parked.id + '-to-' + next.id + '.mp4'
-    void video.play().catch(settle)
+    const stopBuffer = playBuffered(video, 0, 0.85, settle)
     return () => {
       disposed = true
       clearTimeout(timer)
+      stopBuffer()
       motion.removeEventListener('change', stopIfNeeded)
       document.removeEventListener('visibilitychange', stopIfNeeded)
       video.removeEventListener('playing', playing)

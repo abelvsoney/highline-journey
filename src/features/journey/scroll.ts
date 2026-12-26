@@ -34,19 +34,24 @@ export function mountApproach({ section, stage, layer, base, onScene }: Host) {
   const warming = new Map<string, HTMLImageElement>()
   const pending = new Set<HTMLImageElement>()
   const constrained = /2g|3g/.test(device.connection?.effectiveType ?? '')
-  let nextWarm = 1
+  let nextWarm = 1, warmed = 0
   function warm() {
     if (!alive || !visible || document.hidden || preference.matches || stills || fallback) return
+    if (constrained && nextWarm < wanted) nextWarm = wanted
     const through = constrained ? Math.min(44, wanted + 6) : 44
-    while (nextWarm <= through && pending.size < (constrained ? 1 : 5)) {
-      const url = frameURL(base, nextWarm++)
+    while (nextWarm <= through && pending.size < (constrained ? 1 : 7)) {
+      // Keep the final parked pose ready even for a fast swipe to booking.
+      const index = nextWarm++
+      const pose = constrained || index < 7 ? index : index === 7 ? 44 : index - 1
+      const url = frameURL(base, pose)
       if (active.has(url) || cache.has(url) || failed.has(url)) continue
       const img = new Image()
       img.fetchPriority = 'low'
       img.decoding = 'async'
       img.onload = img.onerror = () => {
         pending.delete(img)
-        if (!img.naturalWidth) warming.delete(url)
+        if (img.naturalWidth) warmed++
+        else warming.delete(url)
         warm()
       }
       warming.set(url, img)
@@ -94,22 +99,24 @@ export function mountApproach({ section, stage, layer, base, onScene }: Host) {
   }
   function reveal() {
     if (!alive || stage.dataset.ignition !== 'loading' || drawing) return
-    drawing = window.setTimeout(
-      () => {
-        if (!alive || !stage.dataset.ignition) return
-        stage.dataset.ignition = 'drawing'
-        bend = window.setTimeout(() => layer.querySelector('animate')?.beginElement?.(), 595)
-        clearTimeout(finish)
-        finish = window.setTimeout(skipIntro, 2670)
-        // Keep the initial poses decoded and give later frames lower priority.
-        if (!wanted && visible && !stills && !preference.matches) {
-          queue = (small ? [1, 2] : [1, 2, 3]).map((i) => frameURL(base, i))
-          pump()
-          warm()
-        }
-      },
-      Math.max(0, 360 - (performance.now() - started)),
-    )
+    // Use the breathing seal as a bounded loading state on a cold CDN.
+    // Cached visits keep the original timing. Scroll and tap always bypass it.
+    queue = (small ? [1, 2] : [1, 2, 3]).map((i) => frameURL(base, i))
+    pump()
+    warm()
+    const deadline = Math.min(started + 2600, performance.now() + 1550)
+    function drawWhenReady() {
+      if (!alive || !stage.dataset.ignition) return
+      if (warmed < (constrained ? 1 : 8) && performance.now() < deadline) {
+        drawing = window.setTimeout(drawWhenReady, 60)
+        return
+      }
+      stage.dataset.ignition = 'drawing'
+      bend = window.setTimeout(() => layer.querySelector('animate')?.beginElement?.(), 595)
+      clearTimeout(finish)
+      finish = window.setTimeout(skipIntro, 2670)
+    }
+    drawing = window.setTimeout(drawWhenReady, Math.max(0, 360 - (performance.now() - started)))
   }
   // Start with the parked car. Only the illuminated area of the matching plate is needed.
   function lightCar() {

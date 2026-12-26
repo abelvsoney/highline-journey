@@ -145,7 +145,7 @@
 }
 .note,
 .booking small {
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.6;
   color: #515d76;
 }
@@ -575,14 +575,93 @@
   margin: 20px 0;
   font-size: 14px;
 }
+.paymentMethod {
+  margin-top: 24px;
+  container-type: inline-size;
+}
 .card {
-  background: var(--navy);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: min(100%, 408px);
+  aspect-ratio: 1.72;
+  margin: auto;
+  padding: min(6cqi, 25px);
+  border: 1px solid #f3c95e55;
+  border-radius: 16px;
   color: var(--gold);
-  text-align: center;
-  font-size: clamp(14px, 1.6vw, 21px);
-  border-radius: 6px;
-  padding: 30px 0;
-  margin: 22px 0;
+  background: radial-gradient(ellipse at 4% -10%, #334d78, transparent 68%),
+    linear-gradient(125deg, var(--navy), #060d20);
+  box-shadow: 0 14px 24px -12px #000f3b70;
+}
+.card .row img {
+  width: 22%;
+}
+.cardLines {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  stroke: #f3c95e70;
+  mask-image: linear-gradient(0deg, transparent, black 35%);
+  stroke-width: 0.65;
+  z-index: -1;
+}
+.cardDigits {
+  color: white;
+  font-size: min(5.3cqi, 22px);
+  letter-spacing: .06em;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.cardChip {
+  width: 12%;
+  aspect-ratio: 1.32;
+  border-radius: 18%;
+  background: linear-gradient(90deg, transparent 29%, #715625 30%, transparent 32% 68%, #715625 70%, transparent 71%),
+    linear-gradient(transparent 48%, #715625 50%, transparent 52%),
+    linear-gradient(135deg, #bf8830, #ffeab0, #d4a546);
+}
+.cardHolder {
+  text-shadow: 0 1px 4px var(--navy);
+  font-size: min(3.6cqi, 13px);
+  font-weight: 600;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.paymentTotal {
+  margin-top: 32px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  align-items: end;
+  justify-content: space-between;
+  font-size: 14px;
+}
+.paymentTotal > div > div {
+  font-weight: 600;
+}
+.paymentTotal strong {
+  font: 500 clamp(25px, 7cqi, 36px)/1.3 Playfair, serif;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .paymentMethod[aria-busy='true'] .card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 25%, #ffebae40, transparent 75%);
+    animation: card-glint .9s ease-in-out both;
+  }
+  @keyframes card-glint {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(100%); }
+  }
 }
 .pass .actions {
   display: grid;
@@ -824,14 +903,7 @@
   border-bottom: 1px solid var(--line);
 }
 
-.arriving {
-  display: none;
-}
 @media (max-width: 880px) {
-  .arriving {
-    display: block;
-  }
-
   .booking .panel input:not([type='checkbox']) {
     font-size: 16px;
   }

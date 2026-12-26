@@ -4,12 +4,30 @@ import { Moon, Sun, UserRound, ArrowUpRight, Menu, X } from 'lucide-react'
 import { useRide } from '../state/RideStore'
 import { nav } from './navigation'
 
+const themeKey = 'highline.theme'
+
+function savedNightMode() {
+  try {
+    return localStorage.getItem(themeKey) === 'dark'
+  } catch {
+    return false
+  }
+}
+
 export default function Header() {
-  const [night, setNight] = useState(false)
+  const [night, setNight] = useState(savedNightMode)
   const { profile } = useRide()
   useLayoutEffect(() => {
     document.documentElement.toggleAttribute('data-night', night)
   }, [night])
+  function toggleTheme() {
+    setNight(!night)
+    try {
+      localStorage.setItem(themeKey, night ? 'light' : 'dark')
+    } catch {
+      // Theme switching also works when the browser blocks storage.
+    }
+  }
   const [open, setOpen] = useState(false)
   const { pathname } = useLocation()
   useEffect(() => {
@@ -64,7 +82,7 @@ export default function Header() {
               aria-pressed={night}
               aria-label="Dark mode"
               title="Dark mode"
-              onClick={() => setNight(!night)}
+              onClick={toggleTheme}
             >
               {night ? <Sun size={19} /> : <Moon size={18} />}
               <span>Dark mode</span>

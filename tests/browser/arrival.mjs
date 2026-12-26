@@ -38,6 +38,7 @@ try {
     const elapsed = (await p.evaluate(() => performance.now())) - started
     assert.ok(elapsed > 2350 && elapsed < 3500, 'Reveal should have time to draw, then finish promptly')
     assert.ok((await warm()) >= 6, 'Prepare scroll frames during the intro')
+    if (width === 390) assert.equal(await warm(), 6, 'Defer distant frames on mobile until scrolling')
     assert.equal(await find('.hl-lamps').evaluate((e) => getComputedStyle(e).opacity), '1')
     await open()
     await progress(10)

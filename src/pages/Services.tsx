@@ -13,8 +13,8 @@ export function Services({ home = false }) {
   return (
     <section className="section shell services" id="services">
       <div>
-        <div className="eyebrow">Highline Seattle</div>
-        <Title>Chauffeur services.</Title>
+        <div className="eyebrow">Chauffeur services</div>
+        <Title>Wherever the day takes you.</Title>
         <div className="options">
           {services.map((v, i) => (
             <button

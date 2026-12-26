@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useRide } from '../../state/RideStore'
 import { base, media, fleetURL } from '../../media/assets'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { ArrowRight, ArrowUpDown, Check } from 'lucide-react'
+import { ArrowRight, ArrowUpDown, Check, Nfc } from 'lucide-react'
 import {
   quantity,
   luggageDetails,
@@ -33,7 +33,7 @@ import {
 import { ScheduleField, scheduleLabel } from './ScheduleField'
 import { QuantityField, Stepper } from '../../media/Extras'
 import JourneyPass from './JourneyPass'
-import Summary, { RouteArt } from './Summary'
+import Summary from './Summary'
 import './booking.css'
 import './schedule.css'
 const steps = ['Journey', 'Vehicle', 'Extras', 'Passenger', 'Review', 'Payment', 'Pass']
@@ -528,18 +528,33 @@ export default function Booking({ embedded = false }: { embedded?: boolean }) {
           {step === 5 && (
             <>
               <h3>Payment method</h3>
-              <p className="notice">Review your total before creating your journey pass.</p>
-              <div className="card">••••　••••　••••　4242</div>
+              <div className="paymentMethod" aria-busy={busy}>
+                <div className="card" aria-hidden="true">
+                  <svg className="cardLines" viewBox="0 0 400 240" fill="none">
+                    {Array.from({ length: 22 }, (_, i) => (
+                      <path key={i} d={`M80 260 Q${240 + i * 6} ${180 - i * 5} 425 ${12 + i * 7}`} />
+                    ))}
+                  </svg>
+                  <div className="row">
+                    <img src={import.meta.env.BASE_URL + 'emblem.png'} alt="" />
+                    <Nfc strokeWidth={1.4} />
+                  </div>
+                  <span className="cardChip" />
+                  <span className="cardDigits">••••　••••　••••　4242</span>
+                  <span className="cardHolder">{r.name}</span>
+                </div>
+                <div className="paymentTotal">
+                  <div>
+                    <span>Card ending in 4242</span>
+                    <div role="status">{busy ? 'Preparing your journey pass…' : 'Trip total'}</div>
+                  </div>
+                  <strong>{usd(f!.total)}</strong>
+                </div>
+              </div>
               {failed && (
                 <p role="alert">
                   We couldn’t prepare your pass. Your trip details are still here. Please try again.
                 </p>
-              )}
-              {busy && (
-                <div className="summaryTop arriving" role="status">
-                  Preparing your journey pass…
-                  <RouteArt r={r} step={5} />
-                </div>
               )}
             </>
           )}
@@ -560,7 +575,7 @@ export default function Booking({ embedded = false }: { embedded?: boolean }) {
                     ? 'Processing…'
                     : failed
                       ? 'Try again'
-                      : 'Create journey pass · ' + usd(f!.total)
+                      : 'Create journey pass'
                   : step === 4
                     ? 'Continue to payment'
                     : 'Continue'}

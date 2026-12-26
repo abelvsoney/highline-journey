@@ -17,7 +17,7 @@ export default function Fleet({ home = false }) {
     <section id="fleet" className="fleet">
       <div className="section shell">
         <div className="eyebrow">{s ? s.name : 'Our fleet'}</div>
-        <Title>Choose your vehicle.</Title>
+        <Title>Find your perfect ride.</Title>
         <div className="tabs">
           {cars.map((v) => (
             <button key={v.id} aria-pressed={v === c} disabled={busy} onClick={() => selectCar(v.id)}>

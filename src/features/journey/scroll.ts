@@ -16,7 +16,7 @@ let introduced = false
 // Adapted from Black Journey. Keep the displayed pose moving toward the current scroll target.
 export function mountApproach({ section, stage, layer, base, onScene }: Host) {
   const device = navigator as Navigator & {
-    connection?: { saveData?: boolean; effectiveType?: string }
+    connection?: { saveData?: boolean; effectiveType?: string; downlink?: number }
     deviceMemory?: number
   }
   const preference = matchMedia('(prefers-reduced-motion: reduce)')
@@ -33,16 +33,22 @@ export function mountApproach({ section, stage, layer, base, onScene }: Host) {
   // small window around the scroll position, even on a fast connection.
   const warming = new Map<string, HTMLImageElement>()
   const pending = new Set<HTMLImageElement>()
-  const constrained = /2g|3g/.test(device.connection?.effectiveType ?? '')
+  // Phones and slower connections fetch the opening poses first. Keep the
+  // full-resolution frames, then extend the buffer as the visitor scrolls.
+  const constrained =
+    /2g|3g/.test(device.connection?.effectiveType ?? '') ||
+    (device.connection?.downlink ?? Infinity) <= 5
+  const onDemand = constrained || small || matchMedia('(max-width: 950px), (pointer: coarse)').matches
   let nextWarm = 1, warmed = 0
   function warm() {
     if (!alive || !visible || document.hidden || preference.matches || stills || fallback) return
-    if (constrained && nextWarm < wanted) nextWarm = wanted
-    const through = constrained ? Math.min(44, wanted + 6) : 44
-    while (nextWarm <= through && pending.size < (constrained ? 1 : 7)) {
+    if (onDemand && nextWarm < wanted) nextWarm = wanted
+    const ahead = wanted === 0 || constrained ? 6 : 12
+    const through = onDemand ? Math.min(44, wanted + ahead) : 44
+    while (nextWarm <= through && pending.size < (constrained ? 1 : onDemand ? 3 : 7)) {
       // Keep the final parked pose ready even for a fast swipe to booking.
       const index = nextWarm++
-      const pose = constrained || index < 7 ? index : index === 7 ? 44 : index - 1
+      const pose = onDemand || index < 7 ? index : index === 7 ? 44 : index - 1
       const url = frameURL(base, pose)
       if (active.has(url) || cache.has(url) || failed.has(url)) continue
       const img = new Image()
@@ -107,7 +113,7 @@ export function mountApproach({ section, stage, layer, base, onScene }: Host) {
     const deadline = Math.min(started + 2600, performance.now() + 1550)
     function drawWhenReady() {
       if (!alive || !stage.dataset.ignition) return
-      if (warmed < (constrained ? 1 : 8) && performance.now() < deadline) {
+      if (warmed < (constrained ? 1 : onDemand ? 3 : 8) && performance.now() < deadline) {
         drawing = window.setTimeout(drawWhenReady, 60)
         return
       }

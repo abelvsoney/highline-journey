@@ -58,7 +58,7 @@ export default function Contact() {
           <textarea name="message" required rows={5} maxLength={1200} />
         </label>
         <button className="btn dark">
-          Review inquiry <Check />
+          Review my inquiry <Check />
         </button>
         <p role="status">{result}</p>
       </form>

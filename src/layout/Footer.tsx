@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router-dom'
-import { ArrowUpRight } from 'lucide-react'
+import { ArrowUpRight, ChevronDown } from 'lucide-react'
 import { PhoneLink } from '../components/ContactLinks'
 
 export default function Footer() {
@@ -18,6 +18,7 @@ export default function Footer() {
                 alt="Highline Luxury Car Service"
               />
             </Link>
+            <p>Private chauffeur service in Seattle.</p>
             <PhoneLink />
           </div>
           <div>
@@ -46,19 +47,23 @@ export default function Footer() {
           </div>
         </div>
         <div className="fine">
-          <a href="https://vinish.dev/free-3d-models/vans#passenger-van">
-            Passenger Van by vinish.dev
-          </a>{' '}
-          · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Modified black paint,
-          windows, trim, seating, lamps, sliding door, cargo, lighting and camera. Sedan by{' '}
-          <a href="https://www.blendkit.com/asset-gallery-detail/b501e06a-f9fa-47b3-a164-de6300c64ac9/">
-            Adam Wiese
-          </a>{' '}
-          · SUV by{' '}
-          <a href="https://www.blendkit.com/asset-gallery-detail/2dc0cd16-b966-4550-bbc5-d0a20e468941/">
-            AmJViZ
-          </a>
-          . <a href={import.meta.env.BASE_URL + 'notices.txt'}>Licenses</a>
+          <span>© {new Date().getFullYear()} Highline Luxury Car Service</span>
+          <details className="credits">
+            <summary>Credits &amp; licences <ChevronDown size={15} /></summary>
+            <div>
+              <p>
+                <a href="https://vinish.dev/free-3d-models/vans#passenger-van">Passenger Van by vinish.dev</a>
+                {' · '}<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
+                Modifications include black paint, windows, trim, seating, lamps, sliding door, cargo, lighting and camera.
+              </p>
+              <p>
+                Sedan by <a href="https://www.blendkit.com/asset-gallery-detail/b501e06a-f9fa-47b3-a164-de6300c64ac9/">Adam Wiese</a>
+                {' · '}SUV by <a href="https://www.blendkit.com/asset-gallery-detail/2dc0cd16-b966-4550-bbc5-d0a20e468941/">AmJViZ</a>
+              </p>
+              <p>Chauffeur portrait created with AI for Highline.</p>
+              <a href={import.meta.env.BASE_URL + 'notices.txt'}>Full licence notices</a>
+            </div>
+          </details>
         </div>
       </div>
     </footer>

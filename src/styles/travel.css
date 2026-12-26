@@ -87,8 +87,10 @@
   text-decoration-color: var(--ochre);
   text-underline-offset: 5px;
 }
-.footerLinks .demoPhone {
+.footerLinks > div:first-child p {
   margin-top: 12px;
+  max-width: 28ch;
+  text-wrap: balance;
 }
 .footerLinks .demoPhone small {
   width: 100%;
@@ -98,7 +100,43 @@
   width: 164px;
 }
 footer .fine {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 20px;
   line-height: 1.8;
+  font-size: 13px;
+}
+.credits {
+  max-width: 64ch;
+}
+.credits summary {
+  display: flex;
+  width: fit-content;
+  margin-left: auto;
+  align-items: center;
+  gap: 8px;
+  list-style: none;
+  font-weight: 600;
+}
+@media (max-width: 680px) {
+  .credits summary {
+    margin-left: 0;
+  }
+}
+.credits summary::-webkit-details-marker {
+  display: none;
+}
+.credits[open] summary svg {
+  transform: rotate(180deg);
+}
+.credits > div {
+  display: grid;
+  gap: 8px;
+  padding-block: 16px;
+}
+.credits a {
+  text-underline-offset: 3px;
 }
 .areaLayout,
 .quoteLayout,
@@ -292,7 +330,14 @@ footer .fine {
   line-height: 1.5;
   padding-block: 21px;
 }
-.benefit button[aria-expanded='true'] svg,
+.benefit button {
+  gap: 13px;
+  justify-content: flex-start;
+}
+.benefit button svg:last-child {
+  margin-left: auto;
+}
+.benefit button[aria-expanded='true'] svg:last-child,
 .faqLayout details[open] summary svg {
   transform: rotate(45deg);
 }
@@ -551,6 +596,9 @@ footer .fine {
   line-height: 1.4;
 }
 @media (prefers-reduced-motion: no-preference) {
+  .benefit button svg:last-child {
+    transition: transform 0.28s ease;
+  }
   .benefit p,
   .voices [aria-live],
   .rateList,

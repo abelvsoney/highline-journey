@@ -252,7 +252,7 @@ export default function Quote({ multi = false }: { multi?: boolean }) {
             ))}
           </dl>
           <button type="button" className="btn dark offerNext" onClick={submit}>
-            Get my quote <ArrowRight />
+            View my quote <ArrowRight />
           </button>
           <div className="actions">
             <button className="minor copyRequest" onClick={share}>

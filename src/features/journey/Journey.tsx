@@ -53,7 +53,7 @@ export default function Journey() {
             <br />
             <em>elevated.</em>
           </h1>
-          <p>Private rides to Sea-Tac, the cruise piers and your next meeting.</p>
+          <p>From Sea-Tac arrivals to evenings in Seattle, travel in the comfort of your own private car.</p>
         </div>
         {scene !== 'arrival' && scene !== 'still' && (
           <div className="shell hl-portrait" aria-hidden="true">

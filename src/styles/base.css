@@ -26,7 +26,7 @@
   --head: clamp(80px, 6.4vw, 102px);
   color: var(--navy);
   font:
-    15px/1.7 Montserrat,
+    16px/1.7 Montserrat,
     sans-serif;
   background: var(--paper);
 }
@@ -150,7 +150,7 @@ nav {
   align-items: center;
 }
 nav a {
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 550;
   position: relative;
   padding: 10px 0;
@@ -466,7 +466,7 @@ footer {
 label {
   display: block;
   font-weight: 600;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.5;
   margin-bottom: 20px;
 }
@@ -616,8 +616,8 @@ textarea {
     width: 64px;
   }
   .navigation .btn {
-    font-size: 12px;
-    min-height: 40px;
+    font-size: 13px;
+    min-height: 44px;
     padding: 10px 14px;
     gap: 9px;
     margin-right: 12px;

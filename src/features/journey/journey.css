@@ -98,8 +98,9 @@
 }
 .hl-intro p {
   font-weight: 480;
-  max-width: min(22vw, 22em);
-  font-size: clamp(14px, 1.06vw, 20px);
+  max-width: min(27vw, 23em);
+  font-size: clamp(16px, 1.1vw, 20px);
+  text-wrap: pretty;
   text-shadow: 0 1px 5px #0008;
 }
 .hl-caption,
@@ -240,12 +241,14 @@
     bottom: 8%;
   }
 }
-@media (max-aspect-ratio: 1/2) and (min-height: 720px) {
+@media (max-aspect-ratio: 3/5) and (min-height: 660px) {
   .hl-intro p {
     display: block;
-    font-size: 13px;
-    max-width: 21em;
+    font-size: 15px;
+    max-width: 22em;
   }
+}
+@media (max-aspect-ratio: 1/2) and (min-height: 720px) {
   .hl-scene {
     top: 57%;
   }

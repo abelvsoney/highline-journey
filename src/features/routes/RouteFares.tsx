@@ -56,7 +56,7 @@ export function Popular() {
         <div>
           <div className="eyebrow">Seattle · Sample fares</div>
           <h2>
-            Popular <em>journeys.</em>
+            Seattle’s most requested <em>journeys.</em>
           </h2>
           <p>From Sea-Tac to the city or the waterfront. Select a route to start planning your ride.</p>
           <Skyline />

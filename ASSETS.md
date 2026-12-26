@@ -4,6 +4,10 @@
 
 The supplied Highline identity is used for this assignment. Original logo PNGs and the brand book stay outside the app. The horizontal file is derived from `horizental logo HIGHLINE.png`, the stacked file from `vertical logo HIGHLINE-1.png` and the emblem from `vertical logo HIGHLINE.png`. White margins were trimmed, proportions preserved and assets reduced for web use. The emblem uses transparency for its empty canvas. Surrounding layout supplies clear space. The employer references were reviewed for flows only.
 
+## Chauffeur portrait
+
+The image at `public/highline/chauffeur.webp` is an AI-generated editorial illustration of a fictional chauffeur at a Seattle hotel. It was created for the Highline experience section and exported as WebP.
+
 ## Black Journey media
 
 The supplied Black Journey work is the basis for the media under public/highline/black. The arrival, mobile portrait, light exposures, sedan approach and cabin views were rendered locally in Blender 4.3.2 with Cycles. The social preview uses the illuminated desktop view. They are staged visualizations for this frontend exercise. The Seattle-inspired skyline, vehicles, locations and interiors are illustrative. The website ships only final images and silent class clips, the existing brand derivatives, fonts and web code. The source meshes, private checks, render scripts and review films remain outside the build.

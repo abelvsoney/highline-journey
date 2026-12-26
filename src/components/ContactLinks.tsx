@@ -14,7 +14,7 @@ export function Help() {
     <section className="helpStrip" aria-label="Contact and quotes">
       <div className="shell">
         <div>
-          <h2>Planning something special?</h2>
+          <h2>Let’s plan something exceptional.</h2>
           <PhoneLink />
         </div>
         <div className="actions">

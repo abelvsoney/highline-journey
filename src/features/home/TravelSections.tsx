@@ -1,15 +1,30 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, ArrowLeft, Plus } from 'lucide-react'
+import { ArrowRight, ArrowLeft, Plus, KeyRound, Luggage, ReceiptText } from 'lucide-react'
 import { base } from '../../media/assets'
 
 const benefits = [
-  [
-    'A private ride',
-    'Choose a sedan, SUV or van for your party and compare luggage space before you leave.',
-  ],
-  ['Pickup on your terms', 'Add a flight number or cruise terminal and request a meet and greet.'],
-  ['A clear fare', 'Review your route, optional stops and extras together before payment.'],
+  {
+    name: 'Private by design',
+    info: 'Your chauffeur meets you with a car reserved for your party. Add a meet and greet for a personal welcome at the airport.',
+    icon: KeyRound,
+    image: import.meta.env.BASE_URL + 'highline/chauffeur.webp',
+    alt: 'A chauffeur welcomes a guest at the open rear door of a black sedan in Seattle',
+  },
+  {
+    name: 'Room for your plans',
+    info: 'Compare luggage space, choose a child seat or add a stop on the way to your hotel.',
+    icon: Luggage,
+    image: base + '/lounge.webp',
+    alt: 'Rear cabin with champagne leather seats',
+  },
+  {
+    name: 'Clarity from the start',
+    info: 'See the fare for your route and vehicle, with each extra listed separately before you continue.',
+    icon: ReceiptText,
+    image: base + '/drive/sedan-front.webp',
+    alt: 'Executive sedan at the hotel entrance',
+  },
 ]
 const steps = [
   ['Plan your route', 'Choose your pickup, destination and time. Add a return trip if you need one.'],
@@ -21,6 +36,7 @@ const steps = [
 ]
 export function Experience() {
   const [active, set] = useState(0)
+  const selected = benefits[Math.max(0, active)]
   return (
     <section className="experience" id="experience">
       <div className="section shell">
@@ -28,18 +44,18 @@ export function Experience() {
           <div>
             <div className="eyebrow">The Highline experience</div>
             <h2>
-              From pickup <em>to arrival.</em>
+              Every detail, <em>considered.</em>
             </h2>
-            {benefits.map(([name, info], i) => (
+            {benefits.map(({ name, info, icon: Icon }, i) => (
               <div key={name} className="benefit">
                 <button
                   aria-expanded={i === active}
-
                   aria-controls={'perk' + i}
                   onClick={() => set(i === active ? -1 : i)}
                 >
+                  <Icon size={21} strokeWidth={1.5} aria-hidden="true" />
                   {name}
-                  <Plus size={20} />
+                  <Plus size={20} aria-hidden="true" />
                 </button>
                 <p id={'perk' + i} hidden={active !== i}>
                   {info}
@@ -50,20 +66,9 @@ export function Experience() {
           <figure>
             <img
               loading="lazy"
-              key={Math.max(0, active)}
-              src={
-                base +
-                ['/lounge.webp', '/services/airport.webp', '/drive/sedan-front.webp'][
-                  Math.max(0, active)
-                ]
-              }
-              alt={
-                [
-                  'Rear cabin with champagne leather seats',
-                  'Airport arrival setting',
-                  'Executive sedan at the entrance',
-                ][Math.max(0, active)]
-              }
+              key={selected.name}
+              src={selected.image}
+              alt={selected.alt}
             />
           </figure>
         </div>

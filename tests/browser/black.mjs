@@ -46,7 +46,7 @@ const landed = async (n) =>
   page.waitForFunction((i) => document.querySelector('.hl-scene').dataset.frame === String(i), n)
 const stats = async () =>
   page.evaluate(() => {
-    const images = performance.getEntriesByType('resource').filter((r) => r.name.endsWith('.webp'))
+    const images = performance.getEntriesByType('resource').filter((r) => /\.(avif|webp)$/.test(r.name))
     return {
       requests: images.length,
       payload: images.reduce((sum, r) => sum + r.encodedBodySize, 0),
@@ -58,13 +58,13 @@ try {
   await go('/')
   await select('.hl-scene img', 'arrival.webp')
   await page.evaluate(() => performance.setResourceTimingBufferSize(2000))
-  console.log('Initial WebP', await stats())
+  console.log('Initial images', await stats())
   for (let n = 1; n <= 44; n++) {
     await move(n)
     await landed(n)
     assert.ok((await page.locator('.hl-frame').count()) === 1)
   }
-  console.log('Forward WebP', await stats())
+  console.log('Forward images', await stats())
   assert.equal(await btn('Explore the cabin').count(), 0)
   await go('/fleet')
   await btn('Explore the cabin').focus()
@@ -241,6 +241,7 @@ try {
   await page.keyboard.press('Escape')
   await select('.fleetCabin img', '0120.webp')
   await page.unroute('**/lounge.webp')
+  await page.route('**/approach/0036.avif', (r) => r.abort())
   await page.route('**/sequence/0036.webp', (r) => r.abort())
   await go('/')
   await move(28)
@@ -250,6 +251,7 @@ try {
   assert.equal(await page.locator('.hl-scene').getAttribute('data-frame'), '28')
   await move(37)
   await landed(37)
+  await page.route('**/approach/*.avif', (r) => r.abort())
   await page.route('**/sequence/*.webp', (r) => r.abort())
   // Use a fresh navigation to keep the already-prefetched sequence out of this failure case.
   await go('/?offline#main')
@@ -270,7 +272,7 @@ try {
   await select('.fleetCabin img', 'lounge.webp')
   assert.equal(
     await page.evaluate(() =>
-      performance.getEntriesByType('resource').some((entry) => entry.name.includes('/sequence/')),
+      performance.getEntriesByType('resource').some((entry) => entry.name.includes('/sequence/') || entry.name.includes('/approach/')),
     ),
     false,
   )

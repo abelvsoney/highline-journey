@@ -109,6 +109,15 @@ export function extras(root, { base = '/highline/welcome', black = '/highline/bl
   const preparePeople = () => preview.prepare('people')
   const prepareField = () =>
     preview.prepare(field.dataset.kind, Number(control.querySelector('input')?.value))
+  // Touchscreens have no hover. Prepare just the visible field after scrolling settles.
+  let prepareTimer
+  const nearField = field && 'IntersectionObserver' in window && matchMedia('(pointer: coarse)').matches
+    ? new IntersectionObserver(([entry]) => {
+        clearTimeout(prepareTimer)
+        if (entry.isIntersecting) prepareTimer = setTimeout(prepareField, 350)
+      })
+    : null
+  if (nearField) nearField.observe(field)
   control?.addEventListener('pointerenter', prepareField)
   people?.addEventListener('pointerenter', preparePeople)
   people?.addEventListener('focusin', preparePeople)
@@ -144,6 +153,8 @@ export function extras(root, { base = '/highline/welcome', black = '/highline/bl
     },
     destroy() {
       disposed = true
+      nearField?.disconnect()
+      clearTimeout(prepareTimer)
       control?.removeEventListener('pointerenter', prepareField)
       people?.removeEventListener('pointerenter', preparePeople)
       people?.removeEventListener('focusin', preparePeople)

@@ -47,29 +47,80 @@
     opacity: 0;
     animation: none;
   }
-  .hl-stage[data-ignition='drawing'] .arrivalSeal {
-    animation: seal-close 0.55s ease-in both;
+  .hl-stage[data-ignition]:not([data-ignition='loading']) .arrivalSeal {
+    animation: seal-close 740ms ease-in both;
+  }
+  .hl-stage[data-quick][data-ignition]:not([data-ignition='loading']) .arrivalSeal {
+    animation-duration: 540ms;
   }
   .hl-stage[data-ignition='drawing'] .arrivalLine {
-    animation: coach-line 2.54s both;
+    animation: coach-line 1180ms 410ms both;
   }
   .hl-stage[data-ignition='drawing'] .arrivalDetail {
-    animation: coach-detail 1660ms 565ms both;
+    animation: coach-detail 1090ms 860ms both;
   }
   .hl-stage[data-ignition='drawing'] .arrivalGlass {
-    animation: window-line 300ms 1060ms ease-out both;
+    animation: window-line 420ms 1440ms ease-out both;
   }
   .hl-stage[data-ignition='drawing'] .arrivalRims {
-    animation: coach-detail 1230ms 955ms both;
+    animation: coach-detail 800ms 1320ms both;
   }
-  .hl-stage[data-ignition='drawing'] .arrivalBeam {
-    animation: coach-beam 820ms 1600ms both;
+  .hl-stage[data-quick][data-ignition='drawing'] .arrivalLine {
+    animation-duration: 850ms;
+    animation-delay: 290ms;
   }
-  .hl-stage[data-ignition='drawing'] .hl-arrival picture img {
-    animation: coach-reveal 1110ms 1430ms ease-in-out both;
+  .hl-stage[data-quick][data-ignition='drawing'] .arrivalDetail {
+    animation-duration: 780ms;
+    animation-delay: 610ms;
   }
-  .hl-stage[data-ignition='drawing'] .hl-lamps {
-    animation: lamps-on 650ms 1990ms ease-out both;
+  .hl-stage[data-quick][data-ignition='drawing'] .arrivalGlass {
+    animation-delay: 1040ms;
+  }
+  .hl-stage[data-quick][data-ignition='drawing'] .arrivalRims {
+    animation-duration: 530ms;
+    animation-delay: 960ms;
+  }
+  .hl-stage[data-ignition='reflecting'] :is(.arrivalLine, .arrivalGlass) {
+    opacity: 1;
+  }
+  .hl-stage[data-ignition='reflecting'] :is(.arrivalDetail, .arrivalRims) {
+    opacity: .88;
+  }
+  .arrivalGlint {
+    opacity: 0;
+    filter: drop-shadow(0 0 3px #fff1ac) drop-shadow(0 0 9px #ffba27);
+  }
+  .hl-stage[data-ignition='reflecting'] .arrivalGlint {
+    opacity: 1;
+    stroke-dasharray: .14 1.1;
+    animation: roof-glint var(--sweep) cubic-bezier(.38, .15, .38, .94) infinite;
+  }
+  .hl-stage[data-ignition='reflecting'] .hl-arrival picture img {
+    animation: dusk 620ms ease-out both;
+  }
+  .hl-stage[data-ignition='revealing'] {
+    --reveal: 1700ms;
+  }
+  .hl-stage[data-quick][data-ignition='revealing'] {
+    --reveal: 1110ms;
+  }
+  .hl-stage[data-ignition='revealing'] .arrivalLine {
+    animation: line-release var(--reveal) both;
+  }
+  .hl-stage[data-ignition='revealing'] .arrivalGlass {
+    opacity: 1;
+  }
+  .hl-stage[data-ignition='revealing'] :is(.arrivalDetail, .arrivalRims) {
+    animation: detail-release var(--reveal) both;
+  }
+  .hl-stage[data-ignition='revealing'] .arrivalBeam {
+    animation: coach-beam calc(var(--reveal) * .68) both;
+  }
+  .hl-stage[data-ignition='revealing'] .hl-arrival picture img {
+    animation: coach-reveal calc(var(--reveal) * .8) ease-in-out both;
+  }
+  .hl-stage[data-ignition='revealing'] .hl-lamps {
+    animation: lamps-on calc(var(--reveal) * .5) calc(var(--reveal) * .5) ease-out both;
   }
 
   @media (max-aspect-ratio: 4/5) {
@@ -110,44 +161,42 @@
     }
   }
   @keyframes coach-line {
-    0%,
-    13% {
+    0% {
       opacity: 0;
       stroke-dasharray: 0 1;
-      stroke-dashoffset: -0.5;
+      stroke-dashoffset: -.5;
     }
-    23% {
+    28% {
       opacity: 1;
-      stroke-dasharray: 0.21 1;
-      stroke-dashoffset: -0.395;
+      stroke-dasharray: .21 1;
+      stroke-dashoffset: -.395;
     }
-    36%,
-    73% {
+    100% {
       opacity: 1;
       stroke-dasharray: 1 1;
       stroke-dashoffset: 0;
     }
-    96%,
-    100% {
-      opacity: 0;
-      stroke-dasharray: 1 1;
-      stroke-dashoffset: -1;
-    }
   }
   @keyframes coach-detail {
-    from {
-      opacity: 0;
-      stroke-dasharray: 0 1;
-    }
-    46%,
-    76% {
-      opacity: 0.88;
-      stroke-dasharray: 1 1;
-    }
-    to {
-      opacity: 0;
-      stroke-dasharray: 1 1;
-    }
+    from { opacity: 0; stroke-dasharray: 0 1; }
+    to { opacity: .88; stroke-dasharray: 1 1; }
+  }
+  @keyframes roof-glint {
+    0% { opacity: 0; stroke-dashoffset: .14; }
+    16%, 84% { opacity: 1; }
+    100% { opacity: 0; stroke-dashoffset: -1; }
+  }
+  @keyframes dusk {
+    from { opacity: .045; }
+    to { opacity: .16; }
+  }
+  @keyframes line-release {
+    from { opacity: 1; stroke-dasharray: 1 1; stroke-dashoffset: 0; }
+    80%, 100% { opacity: 0; stroke-dasharray: 1 1; stroke-dashoffset: -1; }
+  }
+  @keyframes detail-release {
+    from { opacity: .88; }
+    64%, 100% { opacity: 0; }
   }
   @keyframes coach-beam {
     from {
@@ -173,7 +222,7 @@
   }
   @keyframes coach-reveal {
     from {
-      opacity: 0.045;
+      opacity: .16;
     }
     to {
       opacity: 1;

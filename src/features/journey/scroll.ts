@@ -10,13 +10,13 @@ type Host = {
 const clip = (n: number) => Math.max(0, Math.min(n, 1))
 export const approachFrame = (p: number) => Math.round(44 * clip(p / 0.78))
 
-// The first home visit gets the short signature. Returning to a booking never replays it.
+// The first home visit gets the signature. Returning to a booking never replays it.
 let introduced = false
 
 // Adapted from Black Journey. Keep the displayed pose moving toward the current scroll target.
 export function mountApproach({ section, stage, layer, base, onScene }: Host) {
   const device = navigator as Navigator & {
-    connection?: { saveData?: boolean; effectiveType?: string; downlink?: number }
+    connection?: { saveData?: boolean; effectiveType?: string }
     deviceMemory?: number
   }
   const preference = matchMedia('(prefers-reduced-motion: reduce)')
@@ -29,49 +29,57 @@ export function mountApproach({ section, stage, layer, base, onScene }: Host) {
   const cache = new Map<string, HTMLImageElement>(),
     active = new Map<string, HTMLImageElement>(),
     failed = new Set<string>()
-  // Download compressed WebPs while the signature draws. Only decode the
-  // small window around the scroll position, even on a fast connection.
-  const warming = new Map<string, HTMLImageElement>()
+  // Warm the compressed sequence in order. Only a small moving window is decoded
+  // for painting. A tap or a fast scroll can promote a queued image immediately.
   const pending = new Set<HTMLImageElement>()
-  // Phones and slower connections fetch the opening poses first. Keep the
-  // full-resolution frames, then extend the buffer as the visitor scrolls.
-  const constrained =
-    /2g|3g/.test(device.connection?.effectiveType ?? '') ||
-    (device.connection?.downlink ?? Infinity) <= 5
-  const onDemand = constrained || small || matchMedia('(max-width: 950px), (pointer: coarse)').matches
-  let nextWarm = 1, warmed = 0
+  const ready = new Set<string>()
+  const parallel = /2g|3g/.test(device.connection?.effectiveType ?? '') ? 3 : 6
+  const lastPose = 44
+  let nextWarm = 1
+  let useAvif = true
+  function loadFrame(url: string, priority: 'low' | 'high') {
+    const image = new Image()
+    image.alt = ''
+    image.decoding = 'async'
+    image.fetchPriority = priority
+    const avif = useAvif && !url.endsWith('/0000.webp')
+    const loaded = new Promise<boolean>((resolve) => {
+      image.onload = () => resolve(true)
+      image.onerror = () => {
+        if (!alive || !image.hasAttribute('src')) return resolve(false)
+        if (image.src.endsWith('.avif')) {
+          // Older browsers can use the matching WebP master for every pose.
+          useAvif = false
+          image.src = url
+        } else resolve(false)
+      }
+    }).then((ok) => {
+      image.onload = image.onerror = null
+      if (ok) ready.add(url)
+      if (pending.delete(image)) warm()
+      return ok
+    })
+    image.src = avif ? url.replace('/sequence/', '/approach/').replace('.webp', '.avif') : url
+    return { image, loaded }
+  }
+  const downloads = new Map<string, ReturnType<typeof loadFrame>>()
   function warm() {
     if (!alive || !visible || document.hidden || preference.matches || stills || fallback) return
-    if (onDemand && nextWarm < wanted) nextWarm = wanted
-    const ahead = wanted === 0 || constrained ? 6 : 12
-    const through = onDemand ? Math.min(44, wanted + ahead) : 44
-    while (nextWarm <= through && pending.size < (constrained ? 1 : onDemand ? 3 : 7)) {
-      // Keep the final parked pose ready even for a fast swipe to booking.
-      const index = nextWarm++
-      const pose = onDemand || index < 7 ? index : index === 7 ? 44 : index - 1
-      const url = frameURL(base, pose)
-      if (active.has(url) || cache.has(url) || failed.has(url)) continue
-      const img = new Image()
-      img.fetchPriority = 'low'
-      img.decoding = 'async'
-      img.onload = img.onerror = () => {
-        pending.delete(img)
-        if (img.naturalWidth) warmed++
-        else warming.delete(url)
-        warm()
-      }
-      warming.set(url, img)
-      pending.add(img)
-      img.src = url
+    while (nextWarm <= lastPose && pending.size < parallel) {
+      const url = frameURL(base, nextWarm++)
+      if (active.has(url) || cache.has(url) || downloads.has(url) || failed.has(url)) continue
+      const job = loadFrame(url, 'low')
+      downloads.set(url, job)
+      pending.add(job.image)
     }
   }
   function cancelWarm() {
-    for (const img of pending) {
-      img.onload = img.onerror = null
-      if (!active.has(img.getAttribute('src')!)) img.removeAttribute('src')
+    for (const { image } of downloads.values()) {
+      image.onload = image.onerror = null
+      if (!image.complete) image.removeAttribute('src')
     }
     pending.clear()
-    warming.clear()
+    downloads.clear()
   }
   let queue: string[] = [],
     node: HTMLImageElement | undefined
@@ -86,64 +94,84 @@ export function mountApproach({ section, stage, layer, base, onScene }: Host) {
   const poster = layer.querySelector('img')!
   const portrait = matchMedia('(max-aspect-ratio: 4/5)')
   let lamps: HTMLImageElement | undefined
-  let drawing = 0,
-    bend = 0,
-    finish = 0
   const started = performance.now()
   const playIntro =
     !introduced && !stills && !preference.matches && !location.hash && !scrollY && !document.hidden
   introduced = true
+  let timer = 0, bend = 0
+  let lampReady = false
   if (playIntro) {
     stage.dataset.ignition = 'loading'
-    finish = window.setTimeout(skipIntro, 2900)
+    timer = window.setTimeout(skipIntro, 4000)
   }
   function skipIntro() {
-    clearTimeout(drawing)
+    clearTimeout(timer)
     clearTimeout(bend)
-    clearTimeout(finish)
     delete stage.dataset.ignition
+    stage.style.removeProperty('--sweep')
+    delete stage.dataset.quick
   }
   function reveal() {
-    if (!alive || stage.dataset.ignition !== 'loading' || drawing) return
-    // Use the breathing seal as a bounded loading state on a cold CDN.
-    // Cached visits keep the original timing. Scroll and tap always bypass it.
-    queue = (small ? [1, 2] : [1, 2, 3]).map((i) => frameURL(base, i))
+    if (!alive || stage.dataset.ignition !== 'loading' || nextWarm !== 1) return
+    const opening = (small ? [1, 2] : [1, 2, 3]).map((i) => frameURL(base, i))
+    queue = [...opening]
     pump()
     warm()
-    const deadline = Math.min(started + 2600, performance.now() + 1550)
-    function drawWhenReady() {
-      if (!alive || !stage.dataset.ignition) return
-      if (warmed < (constrained ? 1 : onDemand ? 3 : 8) && performance.now() < deadline) {
-        drawing = window.setTimeout(drawWhenReady, 60)
+    clearTimeout(timer)
+    // A cache hit on the poster makes a shorter drawing possible. Both paths
+    // keep the glint moving until the scroll frames and lighting are ready.
+    const entry = performance.getEntriesByName(poster.currentSrc)[0] as PerformanceResourceTiming | undefined
+    // A revalidated cached response has headers but no encoded body.
+    const quick = entry && entry.duration < 120 &&
+      (entry.transferSize === 0 || (entry.transferSize === 300 && entry.encodedBodySize === 0))
+    if (quick) stage.dataset.quick = ''
+    const sweep = quick ? 850 : 1450
+    stage.style.setProperty('--sweep', sweep + 'ms')
+    const deadline = started + 8900
+    function finishSweep() {
+      const buffered = ready.size >= lastPose && lampReady && opening.every((url) => cache.has(url))
+      if (!buffered && performance.now() + sweep <= deadline) {
+        timer = window.setTimeout(finishSweep, sweep)
         return
       }
-      stage.dataset.ignition = 'drawing'
-      bend = window.setTimeout(() => layer.querySelector('animate')?.beginElement?.(), 595)
-      clearTimeout(finish)
-      finish = window.setTimeout(skipIntro, 2670)
+      stage.dataset.ignition = 'revealing'
+      timer = window.setTimeout(skipIntro, quick ? 1150 : 1740)
     }
-    drawing = window.setTimeout(drawWhenReady, Math.max(0, 360 - (performance.now() - started)))
+    function reflect() {
+      stage.dataset.ignition = 'reflecting'
+      timer = window.setTimeout(finishSweep, sweep)
+    }
+    function draw() {
+      stage.dataset.ignition = 'drawing'
+      bend = window.setTimeout(() => layer.querySelector('animate')?.beginElement?.(), quick ? 540 : 760)
+      timer = window.setTimeout(reflect, quick ? 1540 : 2240)
+    }
+    timer = window.setTimeout(draw, Math.max(0, (quick ? 380 : 1200) - (performance.now() - started)))
   }
   // Start with the parked car. Only the illuminated area of the matching plate is needed.
   function lightCar() {
     if (!alive || !poster.naturalWidth || preference.matches || stills || fallback) return
-    reveal()
     const path = base + (portrait.matches ? '/lamps-portrait.webp' : '/lamps.webp')
     if (lamps?.getAttribute('src') === path) return
     lamps?.remove()
     const image = new Image()
     lamps = image
+    lampReady = false
     image.alt = ''
     image.className = 'hl-lamps'
-    image.fetchPriority = 'low'
+    image.fetchPriority = 'high'
     image.src = path
+    reveal()
     image
       .decode()
       .then(() => {
-        if (alive && image === lamps && !preference.matches) poster.closest('.hl-arrival')?.append(image)
+        if (alive && image === lamps && !preference.matches) {
+          poster.closest('.hl-arrival')?.append(image)
+          lampReady = true
+        }
       })
       .catch(() => {
-        /* Keep the parked car if the second exposure is unavailable. */
+        if (image === lamps) lampReady = true
       })
   }
   let lastMove = -Infinity,
@@ -173,19 +201,19 @@ export function mountApproach({ section, stage, layer, base, onScene }: Host) {
     while (alive && visible && !document.hidden && active.size < (small ? 2 : 3) && queue.length) {
       const url = queue.shift()!
       if (cache.has(url) || active.has(url) || failed.has(url)) continue
-      const image = warming.get(url) ?? new Image()
-      warming.delete(url)
+      const { image, loaded } = downloads.get(url) ?? loadFrame(url, url === dest ? 'high' : 'low')
+      downloads.delete(url)
       active.set(url, image)
       image.className = 'hl-frame'
       const pose = url.match(/\/sequence\/(\d+)\.webp$/)
       if (pose) image.dataset.pose = pose[1]
-      image.alt = ''
       image.setAttribute('aria-hidden', 'true')
-      image.decoding = 'async'
-      image.fetchPriority = url === dest ? 'high' : 'low'
-      if (!image.hasAttribute('src')) image.src = url
-      image
-        .decode()
+      if (url === dest) image.fetchPriority = 'high'
+      loaded
+        .then((ok) => {
+          if (!ok) throw new Error('Unavailable journey frame')
+          return image.decode()
+        })
         .then(() => {
           if (!alive || !visible) return
           cache.set(url, image)
@@ -226,14 +254,14 @@ export function mountApproach({ section, stage, layer, base, onScene }: Host) {
       return
     }
     if (!wanted) dest = base + '/sequence/0000.webp'
-    const requested = active.get(dest) ?? warming.get(dest)
+    const requested = active.get(dest) ?? downloads.get(dest)?.image
     if (requested) requested.fetchPriority = 'high'
     paint(dest)
     queue = [dest]
     if (wanted > 0) {
       for (const delta of neighbours) {
         const n = wanted + direction * delta
-        if (n > 0 && n <= 44) queue.push(frameURL(base, n))
+        if (n > 0 && n <= lastPose) queue.push(frameURL(base, n))
       }
     }
     pump()
@@ -243,7 +271,7 @@ export function mountApproach({ section, stage, layer, base, onScene }: Host) {
     raf = 0
     if (!alive) return
     const still = !!(preference.matches || stills || fallback)
-    if (still && warming.size) cancelWarm()
+    if (still && downloads.size) cancelWarm()
     if (stage.dataset.ignition && (still || window.scrollY || document.hidden || location.hash))
       skipIntro()
     section.dataset.still = String(still)

@@ -23,7 +23,7 @@ try {
     p.waitForFunction((i) => Number(document.querySelector('.hl-scene').dataset.frame) === i, n)
   const warm = () =>
     p.evaluate(
-      () => performance.getEntriesByType('resource').filter((e) => e.name.includes('/sequence/')).length,
+      () => performance.getEntriesByType('resource').filter((e) => e.name.includes('/sequence/') || e.name.includes('/approach/')).length,
     )
   for (const [width, height] of [
     [1520, 730],
@@ -34,11 +34,13 @@ try {
     await find('[data-ignition=drawing]').waitFor()
     const started = await p.evaluate(() => performance.now())
     await p.waitForFunction(() => document.querySelector('.arrivalLine').getBBox().height > 50)
+    await find('[data-ignition=reflecting]').waitFor()
+    assert.equal(await find('.arrivalGlint').evaluate((el) => getComputedStyle(el).animationName), 'roof-glint')
+    await find('[data-ignition=revealing]').waitFor()
     await p.waitForFunction(() => !document.querySelector('[data-ignition]'))
     const elapsed = (await p.evaluate(() => performance.now())) - started
-    assert.ok(elapsed > 2350 && elapsed < 3500, 'Reveal should have time to draw, then finish promptly')
-    assert.ok((await warm()) >= 6, 'Prepare scroll frames during the intro')
-    if (width === 390) assert.equal(await warm(), 6, 'Defer distant frames on mobile until scrolling')
+    assert.ok(elapsed > 4800 && elapsed < 11000, 'Cold reveal should draw and then finish promptly')
+    assert.equal(await warm(), 44, 'Prepare every approach frame before scrolling')
     assert.equal(await find('.hl-lamps').evaluate((e) => getComputedStyle(e).opacity), '1')
     await open()
     await progress(10)
@@ -47,6 +49,27 @@ try {
     await progress(0)
     await loaded(0)
     assert.equal(await state(), null)
+  }
+  // A stalled last pose extends the glint without trapping the visitor.
+  let releaseLast
+  const last = new Promise((resolve) => { releaseLast = resolve })
+  await p.route('**/approach/0044.avif', async (r) => {
+    await last
+    await r.continue()
+  })
+  try {
+    await open()
+    await find('[data-ignition=reflecting]').waitFor()
+    await p.waitForTimeout(1750)
+    assert.equal(await state(), 'reflecting')
+    await p.waitForFunction(() => !document.querySelector('[data-ignition]'), null, { timeout: 7500 })
+    assert.equal(await warm(), 43)
+    releaseLast()
+    await progress(44)
+    await loaded(44)
+  } finally {
+    releaseLast()
+    await p.unroute('**/approach/0044.avif')
   }
   // Deliberately hold the target. The earlier pose should still appear during a continuous scroll.
   await open('?cold#main') // Force a fresh document and skip intro prefetch to exercise an uncached scroll.
@@ -57,13 +80,13 @@ try {
   const otherPoses = new Promise((resolve) => {
     releaseRest = resolve
   })
-  const sequence = '**/sequence/*.webp'
+  const sequence = '**/approach/*.avif'
   await p.route(sequence, async (r) => {
-    await (r.request().url().endsWith('/0010.webp') ? firstPose : otherPoses)
+    await (r.request().url().endsWith('/0010.avif') ? firstPose : otherPoses)
     await r.continue()
   })
   try {
-    const requested = p.waitForRequest('**/sequence/0010.webp')
+    const requested = p.waitForRequest('**/approach/0010.avif')
     await progress(10)
     await requested
     await progress(12)
@@ -76,6 +99,17 @@ try {
     releaseFirst()
     releaseRest()
     await p.unroute(sequence)
+  }
+  await p.route('**/approach/*.avif', (r) => r.abort())
+  await open('?legacy#main')
+  await progress(10)
+  await loaded(10)
+  assert.match(await find('.hl-frame').getAttribute('src'), /0010\.webp$/)
+  await p.unroute('**/approach/*.avif')
+  for (const colorScheme of ['dark', 'light']) {
+    await p.emulateMedia({ colorScheme })
+    await p.waitForFunction((name) => document.querySelector('link[rel=icon]').href.endsWith(name),
+      colorScheme === 'dark' ? '/favicon-dark.png' : '/favicon.png')
   }
   await open('#ride')
   assert.equal(await state(), null)

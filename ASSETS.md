@@ -4,6 +4,10 @@
 
 The supplied Highline identity is used for this assignment. Original logo PNGs and the brand book stay outside the app. The horizontal file is derived from `horizental logo HIGHLINE.png`, the stacked file from `vertical logo HIGHLINE-1.png` and the emblem from `vertical logo HIGHLINE.png`. White margins were trimmed, proportions preserved and assets reduced for web use. The emblem uses transparency for its empty canvas. Surrounding layout supplies clear space. The employer references were reviewed for flows only.
 
+## Browser icons and approach frames
+
+The 64px tab icons and 180px touch icon use the original supplied gold emblem. The light tab and touch versions add a Highline navy background. The transparent tab icon follows the browser’s dark colour preference. The 44 AVIF frames under `public/highline/black/approach` were encoded from the same 1920 × 1080 sedan render masters as the WebP sequence, using 4:4:4 chroma. The original WebP sequence remains available as a fallback.
+
 ## Chauffeur portrait
 
 The image at `public/highline/chauffeur.webp` is an AI-generated editorial illustration of a fictional chauffeur at a Seattle hotel. It was created for the Highline experience section and exported as WebP.

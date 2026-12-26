@@ -1,7 +1,7 @@
 import Location from './Location'
 import { Baggage, StopFields, FlightInfo } from './TripTools'
 import { flushSync } from 'react-dom'
-import { firstName, welcome, leaveCabin, type Playback } from '../../media/welcome.mjs'
+import { firstName, welcome, leaveCabin, still, type Playback } from '../../media/welcome.mjs'
 import { useEffect, useRef, useState } from 'react'
 import { useRide } from '../../state/RideStore'
 import { base, media, fleetURL } from '../../media/assets'
@@ -110,6 +110,13 @@ export default function Booking({ embedded = false }: { embedded?: boolean }) {
   const c = quote?.car ?? chosen(r),
     f = quote?.price ?? fare(r),
     service = services.find((s) => s.id === r.service)
+  // Only the selected vehicle's entrance poster is needed before confirmation.
+  useEffect(() => {
+    if (step !== 5 || !c || still() || document.hidden) return
+    const poster = new Image()
+    poster.fetchPriority = 'low'
+    poster.src = media + '/' + c.id + '-start.webp'
+  }, [step, c])
   useEffect(
     () => () => {
       playback.current?.destroy()

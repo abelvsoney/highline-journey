@@ -342,7 +342,7 @@ try {
       await page.waitForFunction(
         () => document.querySelector('#ride').getBoundingClientRect().top < innerHeight * 0.6,
       )
-      await page.waitForSelector('.hl-frame[src$="0044.webp"]')
+      await page.waitForSelector('.hl-frame[data-pose="0044"]')
       await shot('journey-release')
       await page.mouse.wheel(0, 440)
     }
@@ -429,7 +429,7 @@ try {
   assert.equal(await page.locator('dialog.hw').count(), 0)
   await goto('/?stills')
   assert.equal(
-    requests.slice(marker).some((r) => /sequence\/\d{4}\.webp$/.test(r)),
+    requests.slice(marker).some((r) => /(sequence|approach)\/\d{4}\.(webp|avif)$/.test(r)),
     false,
   )
   await page.locator('header .btn').click()

@@ -39,6 +39,13 @@ export function ArrivalTrace() {
             fill="freeze"
           />
         </path>
+        <path
+          className="arrivalGlint"
+          d={contour + ' Q879 308 794 327 L781 328'}
+          pathLength="1"
+          stroke="#fff6d4"
+          strokeWidth="2.65"
+        />
         <g className="arrivalDetail" stroke="url(#coachLight)" strokeWidth=".95">
           <path
             pathLength="1"

@@ -25,13 +25,13 @@ try {
     performance
       .getEntriesByType('resource')
       .map((r) => r.name)
-      .filter((url) => url.includes('.mp4') || url.includes('/sequence/')),
+      .filter((url) => url.includes('.mp4') || url.includes('/sequence/') || url.includes('/approach/')),
   )
   assert.ok(
-    initial.length >= 1 && initial.length <= 44 &&
+    initial.length === 44 &&
       new Set(initial).size === initial.length &&
-      initial.every((url) => /\/sequence\/00(0[1-9]|[1-3][0-9]|4[0-4])\.webp$/.test(url)),
-    'Only warm the active WebP sequence, without duplicate frames or movies',
+      initial.every((url) => /\/approach\/00(0[1-9]|[1-3][0-9]|4[0-4])\.avif$/.test(url)),
+    'Only warm the active AVIF sequence, without duplicate frames or movies',
   )
   async function capture(name, selector) {
     const row = await page
